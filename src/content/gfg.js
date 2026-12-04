@@ -15,6 +15,9 @@ export const GFG_DESK = 'https://agsnioiywaowamemocck.supabase.co/functions/v1/r
 /* Team sheet: players, cricket captains, employee IDs, T-shirt sizes and numbers. */
 export const GFG_ROSTER = 'https://agsnioiywaowamemocck.supabase.co/functions/v1/rkf-gfg-roster'
 
+// Photo finder: uploads, face prints, matching. Public match/browse; desk actions need the passcode.
+export const GFG_PHOTOS = 'https://agsnioiywaowamemocck.supabase.co/functions/v1/rkf-gfg-photos'
+export const GFG_PHOTO_BASE = 'https://agsnioiywaowamemocck.supabase.co/storage/v1/object/public/gfg-photos/'
 export const GFG_WA = '917277404040'
 export const GFG_PHONE = '+91 72774 04040'
 

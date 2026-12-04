@@ -21,6 +21,13 @@ const pages = [
     ogTitle: 'Games for Good team sheet: players and cricket captains',
     desc: 'Add your name, employee ID, T-shirt size and lucky number for Games for Good. Badminton on Sat 5 Dec, box cricket on Sat 12 Dec. Cricket captains can enter their whole team.',
   },
+  {
+    file: 'dist/gfgphotos/index.html',
+    url: 'https://ramsukrut.com/gfgphotos',
+    title: 'Find your photos | Games for Good 2026 | Ramsukrut Kalyan Foundation',
+    ogTitle: 'Games for Good: find your photos with a selfie',
+    desc: 'Take a selfie and see every photo you are in from Games for Good, badminton on 5 Dec and box cricket on 12 Dec. Your selfie stays on your phone.',
+  },
 ]
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
