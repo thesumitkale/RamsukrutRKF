@@ -61,11 +61,19 @@ Deno.serve(async (req) => {
   }
   if (action === "count") {
     const { count } = await db.from("rkf_gfg_photos").select("id", { count: "exact", head: true }).is("removed_at", null);
-    return json({ ok: true, total: count || 0 });
+    return json({ ok: true, total: count || 0, google: !!Deno.env.get("GEMINI_API_KEY") });
   }
 
-  // ---------- desk ----------
-  if ((req.headers.get("x-desk-code") || "") !== PASSCODE) return json({ ok: false, error: "bad_code" }, 401);
+  // ---------- uploads: the desk (passcode) or anyone from /gfgupload (marked as guest) ----------
+  const desk = (req.headers.get("x-desk-code") || "") === PASSCODE;
+  const UPLOADS = ["sign", "add", "detect"];
+  if (!desk && !UPLOADS.includes(action)) return json({ ok: false, error: "bad_code" }, 401);
+  if (!desk && action === "sign") {
+    // Guard storage: at most 1,500 guest photos in any 24 hours.
+    const since = new Date(Date.now() - 86_400_000).toISOString();
+    const { count } = await db.from("rkf_gfg_photos").select("id", { count: "exact", head: true }).eq("source", "guest").gte("created_at", since);
+    if ((count || 0) >= 1500) return json({ ok: false, error: "guest_limit" }, 429);
+  }
 
   if (action === "check") return json({ ok: true, google: !!Deno.env.get("GEMINI_API_KEY") });
 
@@ -125,7 +133,7 @@ Deno.serve(async (req) => {
     const { data: photo, error } = await db.from("rkf_gfg_photos").insert({
       day, path, thumb, file_hash: hash, faces: faces.length,
       width: Number(body.width) || null, height: Number(body.height) || null,
-      original_name: clean(body.name), source: clean(body.source, 20) || "upload",
+      original_name: clean(body.name), source: desk ? (clean(body.source, 20) || "upload") : "guest",
     }).select("id").single();
     if (error) return json({ ok: false, error: error.code === "23505" ? "duplicate" : "insert_failed" }, 409);
     if (faces.length) {

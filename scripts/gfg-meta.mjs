@@ -28,6 +28,13 @@ const pages = [
     ogTitle: 'Games for Good: find your photos with a selfie',
     desc: 'Take a selfie and see every photo you are in from Games for Good, badminton on 5 Dec and box cricket on 12 Dec. Your selfie stays on your phone.',
   },
+  {
+    file: 'dist/gfgupload/index.html',
+    url: 'https://ramsukrut.com/gfgupload',
+    title: 'Share your photos | Games for Good 2026 | Ramsukrut Kalyan Foundation',
+    ogTitle: 'Games for Good: share your photos',
+    desc: 'Took photos at Games for Good? Add them here, no login needed, so everyone in them can find themselves with a selfie.',
+  },
 ]
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;')

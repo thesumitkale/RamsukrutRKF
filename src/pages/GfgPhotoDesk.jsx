@@ -18,9 +18,9 @@ async function sha256(buf) {
   return Array.from(new Uint8Array(h), (b) => b.toString(16).padStart(2, '0')).join('')
 }
 
-export default function GfgPhotoDesk() {
+export default function GfgPhotoDesk({ guest = false }) {
   const [code, setCode] = useState(() => sessionStorage.getItem('gfg-desk') || '')
-  const [authed, setAuthed] = useState(false)
+  const [authed, setAuthed] = useState(guest)
   const [google, setGoogle] = useState(false)
   const [gateErr, setGateErr] = useState('')
   const [day, setDay] = useState('badminton')
@@ -35,7 +35,7 @@ export default function GfgPhotoDesk() {
   const post = async (body, theCode = code) => {
     const res = await fetch(GFG_PHOTOS, {
       method: 'POST',
-      headers: { Authorization: 'Bearer ' + JOBFAIR_KEY, apikey: JOBFAIR_KEY, 'x-desk-code': theCode.trim(), 'Content-Type': 'application/json' },
+      headers: { Authorization: 'Bearer ' + JOBFAIR_KEY, apikey: JOBFAIR_KEY, ...(guest ? {} : { 'x-desk-code': theCode.trim() }), 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     })
     if (res.status === 401) throw new Error('bad_code')
@@ -57,7 +57,12 @@ export default function GfgPhotoDesk() {
   const refresh = async (theCode = code) => {
     try { const out = await post({ action: 'list' }, theCode); setList(out.photos) } catch { /* keep the old list */ }
   }
-  useEffect(() => { if (code) open(code) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (guest) {
+      post({ action: 'count' }).then((o) => setGoogle(!!o.google)).catch(() => {})
+      loadFaceKit(setKitNote).then(() => setKitNote('')).catch(() => setKitNote('The face matcher did not load. Refresh the page.'))
+    } else if (code) open(code)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const patch = (id, p) => setQueue((q) => q.map((x) => (x.id === id ? { ...x, ...p } : x)))
 
@@ -122,7 +127,7 @@ export default function GfgPhotoDesk() {
     const ids = queue.filter((x) => x.state === 'waiting').map((x) => x.id)
     let i = 0
     await Promise.all(Array.from({ length: WORKERS }, async () => { while (i < ids.length) await one(ids[i++]) }))
-    setRunning(false); refresh()
+    setRunning(false); if (!guest) refresh()
   }
 
   const retryFailed = () => setQueue((q) => q.filter((x) => x.state !== 'failed'))
@@ -156,6 +161,15 @@ export default function GfgPhotoDesk() {
       <div className="h-20 bg-teal-ink" aria-hidden="true" />
       <section className="min-h-[80vh] bg-paper px-5 pb-16 pt-10">
         <div className="mx-auto max-w-[1100px]">
+          {guest ? (
+            <div>
+              <p className="font-sans text-[.74rem] font-bold uppercase tracking-[.14em] text-teal-deep">Games for Good 2026</p>
+              <h1 className="mt-1 font-display text-[2rem] font-bold leading-tight text-ink">Share your photos</h1>
+              <p className="mt-2 max-w-2xl text-[1rem] leading-[1.6] text-ink-2">
+                Took photos at Games for Good? Add them here, no login needed. Everyone in them can then find themselves with a selfie at <a href="/gfgphotos" className="font-semibold text-teal-deep underline">ramsukrut.com/gfgphotos</a>.
+              </p>
+            </div>
+          ) : (
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="font-sans text-[.74rem] font-bold uppercase tracking-[.14em] text-teal-deep">Games for Good</p>
@@ -166,11 +180,12 @@ export default function GfgPhotoDesk() {
             </div>
             <a href="/gfgphotos" target="_blank" rel="noreferrer" className="btn-outline">Open guest page</a>
           </div>
+          )}
 
-          <p className={`mt-4 rounded-[6px] px-4 py-3 text-[.9rem] ${google ? 'bg-[#E3F4EF] text-teal-deep' : 'bg-paper2 text-ink-2'}`}>
+          {!guest && <p className={`mt-4 rounded-[6px] px-4 py-3 text-[.9rem] ${google ? 'bg-[#E3F4EF] text-teal-deep' : 'bg-paper2 text-ink-2'}`}>
             {google ? 'Face finding: Google (Gemini). The laptop takes over for any photo Google cannot do.'
               : 'Face finding: this laptop. Google switches on once the Gemini key is added in Supabase.'}
-          </p>
+          </p>}
           {kitNote && <p className="mt-2 text-[.9rem] text-muted">{kitNote}</p>}
 
           <div className="mt-6 grid gap-4 rounded-[8px] border border-sand bg-white p-5 shadow-soft md:grid-cols-[220px_1fr]">
@@ -186,11 +201,11 @@ export default function GfgPhotoDesk() {
               onDragOver={(e) => { e.preventDefault(); setDrag(true) }} onDragLeave={() => setDrag(false)}
               onDrop={(e) => { e.preventDefault(); setDrag(false); addFiles([...e.dataTransfer.files]) }}
               className={`grid place-items-center rounded-[6px] border-2 border-dashed p-6 text-center transition ${drag ? 'border-orange bg-[#FFF4EC]' : 'border-sand'}`}>
-              <p className="font-display text-[1.15rem] font-bold text-ink">Drop photos, a folder, or a Google Drive zip</p>
-              <p className="mt-1 text-[.88rem] text-muted">From Google Drive: open the folder, choose Download, and drop the zip here. Repeats are skipped.</p>
+              <p className="font-display text-[1.15rem] font-bold text-ink">{guest ? 'Add your photos' : 'Drop photos, a folder, or a Google Drive zip'}</p>
+              <p className="mt-1 text-[.88rem] text-muted">{guest ? 'Pick as many as you like. Photos already added are skipped.' : 'From Google Drive: open the folder, choose Download, and drop the zip here. Repeats are skipped.'}</p>
               <div className="mt-4 flex flex-wrap justify-center gap-2">
-                <button type="button" className="btn-outline" onClick={() => filesIn.current?.click()}>Choose photos or zip</button>
-                <button type="button" className="btn-outline" onClick={() => folderIn.current?.click()}>Choose a folder</button>
+                <button type="button" className="btn-outline" onClick={() => filesIn.current?.click()}>{guest ? 'Choose photos' : 'Choose photos or zip'}</button>
+                {!guest && <button type="button" className="btn-outline" onClick={() => folderIn.current?.click()}>Choose a folder</button>}
               </div>
               <input ref={filesIn} type="file" multiple accept="image/*,.zip" className="hidden" onChange={(e) => { addFiles([...e.target.files]); e.target.value = '' }} />
               <input ref={folderIn} type="file" multiple webkitdirectory="" className="hidden" onChange={(e) => { addFiles([...e.target.files]); e.target.value = '' }} />
@@ -219,13 +234,19 @@ export default function GfgPhotoDesk() {
             </div>
           )}
 
+          {guest && (
+            <p className="mt-6 text-[.86rem] leading-[1.55] text-muted">
+              Only add photos you took at Games for Good. Keep this page open until every photo shows done. Faces are read on this device to make each photo searchable. Ramsukrut may remove any photo.
+            </p>
+          )}
+          {!guest && <>
           <h2 className="mt-10 font-display text-[1.3rem] font-bold text-ink">Live photos</h2>
           <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-8">
             {list.slice(0, 400).map((p) => (
               <div key={p.id} className={`relative overflow-hidden rounded-[4px] bg-sand ${p.removed_at ? 'opacity-40' : ''}`}>
                 <img src={GFG_PHOTO_BASE + p.thumb} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
                 <div className="flex items-center justify-between bg-white px-1.5 py-1 text-[.72rem]">
-                  <span className="text-muted">{p.faces} faces</span>
+                  <span className="text-muted">{p.faces} faces{p.source === 'guest' ? ' · guest' : ''}</span>
                   <button type="button" className="font-semibold text-clay-deep"
                     onClick={async () => { await post({ action: p.removed_at ? 'restore' : 'remove', id: p.id }).catch(() => {}); refresh() }}>
                     {p.removed_at ? 'Restore' : 'Hide'}
@@ -240,6 +261,7 @@ export default function GfgPhotoDesk() {
               </div>
             ))}
           </div>
+          </>}
         </div>
       </section>
     </>

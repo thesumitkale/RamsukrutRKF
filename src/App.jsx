@@ -53,6 +53,8 @@ function AnimatedRoutes() {
           typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === '/gfgteams' && location.pathname === '/' ? <TeamSheet /> :
           /* ramsukrut.com/gfgphotos is the short link for the photo finder. */
           typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === '/gfgphotos' && location.pathname === '/' ? <GfgPhotos /> :
+          /* ramsukrut.com/gfgupload lets anyone add event photos, no login. */
+          typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === '/gfgupload' && location.pathname === '/' ? <GfgPhotoDesk guest /> :
           <Routes location={location}>
             <Route path="/" element={<Home />} />
             <Route path="/about" element={<About />} />
@@ -76,6 +78,7 @@ function AnimatedRoutes() {
             <Route path="/gfg-desk" element={<GfgDesk />} />
             <Route path="/games-for-good/photos" element={<GfgPhotos />} />
             <Route path="/gfg-photo-desk" element={<GfgPhotoDesk />} />
+            <Route path="/games-for-good/upload" element={<GfgPhotoDesk guest />} />
             <Route path="*" element={<NotFound />} />
           </Routes>}
         </Suspense>
