@@ -5,9 +5,8 @@
    Close: the X, Esc, the phone's back button, or a swipe down. Move: arrows or a swipe. */
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { GFG_PHOTO_BASE } from '../content/gfg.js'
 
-const url = (p) => GFG_PHOTO_BASE + p
+const url = (p) => p
 
 export const isIOS = typeof navigator !== 'undefined'
   && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
@@ -108,7 +107,7 @@ function Stage({ photos, at, setAt, total, onNearEnd }) {
     try {
       const file = await photoFile(p)
       if (canShareFiles()) await navigator.share({ files: [file] })
-      else await navigator.share({ url: url(p.path), title: 'Games for Good' })
+      else await navigator.share({ url: location.origin+'/gfgphotos', title: 'Games for Good' })
     } catch { /* closed the share sheet */ }
   }
 

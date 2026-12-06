@@ -11,18 +11,24 @@ const MAX_DIST = 0.5;
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-desk-code",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-desk-code, x-gallery-session",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Max-Age": "86400",
 };
 const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+  new Response(JSON.stringify(body), { status, headers: { ...cors, "Cache-Control":"no-store", "Content-Type": "application/json" } });
 
 const isPrint = (v: unknown): v is number[] =>
   Array.isArray(v) && v.length === 128 && v.every((n) => typeof n === "number" && Number.isFinite(n) && Math.abs(n) < 10);
 const vec = (v: number[]) => "[" + v.map((n) => n.toFixed(6)).join(",") + "]";
 const clean = (s: unknown, n = 120) => String(s ?? "").replace(/[^\w .\-()]/g, "").slice(0, n);
 const DAYS = ["badminton", "cricket"];
+const allowed = new Set(["vervotech.com","zentrumhub.com","techspian.com","zealconnect.com","vantiscorp.com","dhitiservices.com"]);
+async function digest(label:string, value:string) {
+  const enc=new TextEncoder();
+  const key=await crypto.subtle.importKey("raw",enc.encode(Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  return Array.from(new Uint8Array(await crypto.subtle.sign("HMAC",key,enc.encode("gfg-gallery:"+label+":"+value))),b=>b.toString(16).padStart(2,"0")).join("");
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
@@ -32,6 +38,49 @@ Deno.serve(async (req) => {
   const action = String(body.action || "");
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const cols = "id, created_at, day, path, thumb, width, height, faces";
+  if(action==="otp_send" || action==="otp_verify"){
+    const email=String(body.email||"").trim().toLowerCase();
+    if(email.length>254 || !/^[^\s@]+@[^\s@]+$/.test(email) || !allowed.has(email.split("@")[1])) return json({ok:false,error:"company_only"},403);
+    if(action==="otp_send"){
+      const key=Deno.env.get("GFG_RESEND_API_KEY"),from=Deno.env.get("GFG_OTP_FROM");
+      if(!key||!from) return json({ok:false,error:"sender_pending"},503);
+      const ip=req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()||"unknown";
+      for(const [k,seconds,max] of [["minute:"+email,60,1],["email:"+email,3600,6],["ip:"+ip,3600,25],["gallery",3600,200]] as const){
+        const {data}=await db.rpc("rkf_gallery_limit",{k:await digest("limit",k),secs:seconds,cap:max});
+        if(data!==true)return json({ok:false,error:"slow_down"},429);
+      }
+      const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,"0");
+      const mailKey=await digest("email",email);
+      const {error}=await db.from("rkf_gallery_codes").upsert({email:mailKey,digest:await digest("code",email+":"+code),expires:new Date(Date.now()+600000).toISOString(),attempts:0});
+      if(error)return json({ok:false,error:"unavailable"},503);
+      const res=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({from,to:[email],subject:"Your Games for Good photo access code",text:"Your photo gallery code is "+code+". It expires in 10 minutes. If you did not request this, ignore this email."})});
+      if(!res.ok)return json({ok:false,error:"delivery_failed"},503);
+      return json({ok:true});
+    }
+    const code=String(body.code||"");
+    if(!/^\d{6}$/.test(code))return json({ok:false,error:"invalid_code"},400);
+    const token=crypto.randomUUID()+crypto.randomUUID();
+    const {data}=await db.rpc("rkf_gallery_verify",{e:await digest("email",email),d:await digest("code",email+":"+code),s:await digest("session",token)});
+    return data===true?json({ok:true,token}):json({ok:false,error:"invalid_code"},401);
+  }
+  if(["browse","match","list","session"].includes(action)){
+    const token=req.headers.get("x-gallery-session")||"";
+    if(token.length!==72)return json({ok:false,error:"login_required"},401);
+    const {data}=await db.from("rkf_gallery_sessions").select("expires").eq("digest",await digest("session",token)).gt("expires",new Date().toISOString()).maybeSingle();
+    if(!data)return json({ok:false,error:"login_required"},401);
+    if(action==="session")return json({ok:true});
+  }
+  async function signed(rows:any[]){
+    const result=[];
+    for(let i=0;i<rows.length;i+=100){
+      const batch=rows.slice(i,i+100), paths=batch.flatMap(r=>[r.path,r.thumb]);
+      const {data,error}=await db.storage.from(BUCKET).createSignedUrls(paths,600);
+      if(error)throw error;
+      const urls=new Map(data.map(x=>[x.path,x.signedUrl]));
+      result.push(...batch.map(r=>({...r,path:urls.get(r.path)||"",thumb:urls.get(r.thumb)||""})));
+    }
+    return result;
+  }
 
   // ---------- public ----------
   if (action === "match") {
@@ -48,7 +97,7 @@ Deno.serve(async (req) => {
     const { data: rows, error } = await db.from("rkf_gfg_photos").select(cols).in("id", ids).is("removed_at", null);
     if (error) return json({ ok: false, error: "read_failed" }, 500);
     const photos = (rows || []).map((r) => ({ ...r, dist: best.get(r.id) })).sort((a, b) => a.dist! - b.dist!);
-    return json({ ok: true, photos });
+    return json({ ok: true, photos:await signed(photos) });
   }
   if (action === "browse") {
     const day = DAYS.includes(String(body.day)) ? String(body.day) : "";
@@ -57,7 +106,7 @@ Deno.serve(async (req) => {
     if (day) q = q.eq("day", day);
     const { data, count, error } = await q;
     if (error) return json({ ok: false, error: "read_failed" }, 500);
-    return json({ ok: true, photos: data || [], total: count || 0 });
+    return json({ ok: true, photos: await signed(data || []), total: count || 0 });
   }
   if (action === "count") {
     const { count } = await db.from("rkf_gfg_photos").select("id", { count: "exact", head: true }).is("removed_at", null);
@@ -153,7 +202,7 @@ Deno.serve(async (req) => {
       all.push(...(data || []));
       if (!data || data.length < 1000) break;
     }
-    return json({ ok: true, photos: all });
+    return json({ ok: true, photos: await signed(all) });
   }
 
   if (action === "remove" || action === "restore") {

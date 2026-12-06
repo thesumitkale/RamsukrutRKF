@@ -3,20 +3,22 @@
    128 numbers are sent to find matching photos. The selfie is never uploaded or saved. */
 import { useEffect, useRef, useState } from 'react'
 import { JOBFAIR_KEY } from '../content/jobfair.js'
-import { GFG_PHOTOS, GFG_PHOTO_BASE, GFG_WA } from '../content/gfg.js'
+import { GFG_PHOTOS, GFG_WA } from '../content/gfg.js'
+import GalleryAccess, {authHeader} from '../components/GalleryAccess.jsx'
 import { loadFaceKit, fileToImage, toCanvas, selfiePrint } from '../components/faceKit.js'
 import PhotoViewer, { isIOS, canShareFiles, photoName, saveBlob } from '../components/PhotoViewer.jsx'
 
 const DAYS = [['', 'All'], ['badminton', 'Badminton'], ['cricket', 'Cricket']]
-const url = (p) => GFG_PHOTO_BASE + p
+const url = (p) => p
 
 async function call(body) {
   const res = await fetch(GFG_PHOTOS, {
     method: 'POST',
-    headers: { Authorization: 'Bearer ' + JOBFAIR_KEY, apikey: JOBFAIR_KEY, 'Content-Type': 'application/json' },
+    headers: { Authorization: 'Bearer ' + JOBFAIR_KEY, apikey: JOBFAIR_KEY, 'Content-Type': 'application/json', ...authHeader() },
     body: JSON.stringify(body),
   })
   const out = await res.json()
+  if(out.error==='login_required') window.dispatchEvent(new Event('gallery-expired'))
   if (!out.ok) throw new Error(out.error || 'failed')
   return out
 }
@@ -51,6 +53,9 @@ function Grid({ photos, onOpen }) {
 }
 
 export default function GfgPhotos() {
+  return <GalleryAccess><PrivateGallery /></GalleryAccess>
+}
+function PrivateGallery() {
   const [tab, setTab] = useState('find')
   const [total, setTotal] = useState(null)
   const [status, setStatus] = useState('idle') // idle | working | done | noface | error

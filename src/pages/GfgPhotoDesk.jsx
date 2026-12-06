@@ -6,7 +6,8 @@
    4. a web-size copy and a thumbnail are uploaded, then the prints are saved */
 import { useEffect, useRef, useState } from 'react'
 import { JOBFAIR_KEY } from '../content/jobfair.js'
-import { GFG_PHOTOS, GFG_PHOTO_BASE } from '../content/gfg.js'
+import { GFG_PHOTOS } from '../content/gfg.js'
+import GalleryAccess,{authHeader} from '../components/GalleryAccess.jsx'
 import { loadFaceKit, fileToImage, toCanvas, canvasBlob, photoPrints } from '../components/faceKit.js'
 
 const box = 'w-full rounded-[4px] border border-sand bg-paper px-3 py-2 text-[.95rem] text-ink outline-none focus:border-clay'
@@ -19,6 +20,9 @@ async function sha256(buf) {
 }
 
 export default function GfgPhotoDesk({ guest = false }) {
+  return guest ? <PhotoDesk guest /> : <GalleryAccess><PhotoDesk /></GalleryAccess>
+}
+function PhotoDesk({ guest = false }) {
   const [code, setCode] = useState(() => sessionStorage.getItem('gfg-desk') || '')
   const [authed, setAuthed] = useState(guest)
   const [google, setGoogle] = useState(false)
@@ -35,7 +39,7 @@ export default function GfgPhotoDesk({ guest = false }) {
   const post = async (body, theCode = code) => {
     const res = await fetch(GFG_PHOTOS, {
       method: 'POST',
-      headers: { Authorization: 'Bearer ' + JOBFAIR_KEY, apikey: JOBFAIR_KEY, ...(guest ? {} : { 'x-desk-code': theCode.trim() }), 'Content-Type': 'application/json' },
+      headers: { Authorization: 'Bearer ' + JOBFAIR_KEY, apikey: JOBFAIR_KEY, ...(guest ? {} : { 'x-desk-code': theCode.trim(), ...authHeader() }), 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     })
     if (res.status === 401) throw new Error('bad_code')
@@ -244,7 +248,7 @@ export default function GfgPhotoDesk({ guest = false }) {
           <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-8">
             {list.slice(0, 400).map((p) => (
               <div key={p.id} className={`relative overflow-hidden rounded-[4px] bg-sand ${p.removed_at ? 'opacity-40' : ''}`}>
-                <img src={GFG_PHOTO_BASE + p.thumb} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                <img src={p.thumb} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
                 <div className="flex items-center justify-between bg-white px-1.5 py-1 text-[.72rem]">
                   <span className="text-muted">{p.faces} faces{p.source === 'guest' ? ' · guest' : ''}</span>
                   <button type="button" className="font-semibold text-clay-deep"
