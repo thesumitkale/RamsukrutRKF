@@ -38,11 +38,6 @@ Deno.serve(async (req) => {
   const action = String(body.action || "");
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const cols = "id, created_at, day, path, thumb, width, height, faces";
-  // Only an OTP session issued to the explicitly configured individual can moderate.
-  // The tag is bound to the session nonce AND current email; rotation revokes it.
-  const adminEmail=(Deno.env.get("GFG_PHOTO_ADMIN_EMAIL")||"").trim().toLowerCase();
-  const adminTag=(nonce:string)=>digest("photo-admin",adminEmail+":"+nonce).then(h=>h.slice(0,36));
-  let canModerate=false;
   if(action==="otp_send" || action==="otp_verify"){
     const email=String(body.email||"").trim().toLowerCase();
     if(email.length>254 || !/^[^\s@]+@[^\s@]+$/.test(email) || !allowed.has(email.split("@")[1])) return json({ok:false,error:"company_only"},403);
@@ -64,8 +59,7 @@ Deno.serve(async (req) => {
     }
     const code=String(body.code||"");
     if(!/^\d{6}$/.test(code))return json({ok:false,error:"invalid_code"},400);
-    const nonce=crypto.randomUUID();
-    const token=nonce+(adminEmail && email===adminEmail ? await adminTag(nonce) : crypto.randomUUID());
+    const token=crypto.randomUUID()+crypto.randomUUID();
     const {data}=await db.rpc("rkf_gallery_verify",{e:await digest("email",email),d:await digest("code",email+":"+code),s:await digest("session",token)});
     return data===true?json({ok:true,token}):json({ok:false,error:"invalid_code"},401);
   }
@@ -74,10 +68,6 @@ Deno.serve(async (req) => {
     if(token.length!==72)return json({ok:false,error:"login_required"},401);
     const {data}=await db.from("rkf_gallery_sessions").select("expires").eq("digest",await digest("session",token)).gt("expires",new Date().toISOString()).maybeSingle();
     if(!data)return json({ok:false,error:"login_required"},401);
-    if(["check","delete","remove","restore"].includes(action)){
-      canModerate=!!adminEmail && token.slice(36)===await adminTag(token.slice(0,36));
-      if(action!=="check" && !canModerate)return json({ok:false,error:"admin_required"},403);
-    }
     if(action==="session")return json({ok:true});
   }
   async function signed(rows:any[]){
@@ -134,7 +124,7 @@ Deno.serve(async (req) => {
     if ((count || 0) >= 1500) return json({ ok: false, error: "guest_limit" }, 429);
   }
 
-  if (action === "check") return json({ ok: true, canModerate, google: !!Deno.env.get("GEMINI_API_KEY") });
+  if (action === "check") return json({ ok: true, canModerate: desk, google: !!Deno.env.get("GEMINI_API_KEY") });
 
   // Google (Gemini) finds the faces. The phone or laptop then makes a face print for each box.
   if (action === "detect") {

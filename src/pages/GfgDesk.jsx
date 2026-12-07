@@ -2,6 +2,7 @@
    Reachable at /#/gfg-desk with the passcode, which is checked on the server.
    Remove only hides a row (it shows under Removed and comes back with one tap). */
 import { useEffect, useMemo, useState } from 'react'
+import GfgPhotoDesk from './GfgPhotoDesk.jsx'
 import { JOBFAIR_KEY } from '../content/jobfair.js'
 import { GFG_DESK, DAY_HEALTH, DAY_EDU } from '../content/gfg.js'
 
@@ -165,8 +166,9 @@ export default function GfgDesk() {
               {TAB_LABEL[k]} ({live(k).length})
             </button>
           ))}
+          <button onClick={()=>setTab('photos')} className={`rounded-full border border-sand px-4 py-2 text-[.9rem] font-semibold ${tab==='photos'?'bg-teal-ink text-white':'bg-white text-ink-2'}`}>Photos</button>
         </div>
-
+        {tab==='photos' ? <GfgPhotoDesk embedded /> : <>
         <div className="mt-4 grid gap-3 md:grid-cols-[1fr_260px_auto_auto]">
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, company, mobile" className={box} />
           <select value={day} onChange={(e) => setDay(e.target.value)} className={box}>
@@ -209,6 +211,7 @@ export default function GfgDesk() {
             </tbody>
           </table>
         </div>
+        </>}
       </div>
     </section>
     </>

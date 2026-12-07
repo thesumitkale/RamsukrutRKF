@@ -19,10 +19,10 @@ async function sha256(buf) {
   return Array.from(new Uint8Array(h), (b) => b.toString(16).padStart(2, '0')).join('')
 }
 
-export default function GfgPhotoDesk({ guest = false }) {
-  return guest ? <PhotoDesk guest /> : <GalleryAccess><PhotoDesk /></GalleryAccess>
+export default function GfgPhotoDesk({ guest = false, embedded=false }) {
+  return guest ? <PhotoDesk guest /> : <GalleryAccess><PhotoDesk embedded={embedded}/></GalleryAccess>
 }
-function PhotoDesk({ guest = false }) {
+function PhotoDesk({ guest = false, embedded=false }) {
   const [code, setCode] = useState(() => sessionStorage.getItem('gfg-desk') || '')
   const [authed, setAuthed] = useState(guest)
   const [google, setGoogle] = useState(false)
@@ -72,13 +72,13 @@ function PhotoDesk({ guest = false }) {
       setCanModerate(out.canModerate===true)
       setGoogle(!!out.google); setAuthed(true); sessionStorage.setItem('gfg-desk', theCode.trim())
       refresh(theCode)
-      loadFaceKit(setKitNote).then(() => setKitNote('')).catch(() => setKitNote('The face matcher did not load. Refresh the page.'))
+      if(!embedded) loadFaceKit(setKitNote).then(() => setKitNote('')).catch(() => setKitNote('The face matcher did not load. Refresh the page.'))
     } catch (e) {
       setAuthed(false); setGateErr(e.message === 'bad_code' ? 'That passcode is not right.' : 'Could not connect.')
     }
   }
   const refresh = async (theCode = code) => {
-    try { const out = await post({ action: 'list' }, theCode); setList(out.photos) } catch { /* keep the old list */ }
+    try { const out = await post({ action: 'list' }, theCode); setList(out.photos) } catch { setMessage('Photos could not be loaded. Refresh the desk to retry.') }
   }
   useEffect(() => {
     if (guest) {
@@ -184,7 +184,7 @@ function PhotoDesk({ guest = false }) {
       <div className="h-20 bg-teal-ink" aria-hidden="true" />
       <section className="min-h-[80vh] bg-paper px-5 pb-16 pt-10">
         <div className="mx-auto max-w-[1100px]">
-          {guest ? (
+          {!embedded && <>{guest ? (
             <div>
               <p className="font-sans text-[.74rem] font-bold uppercase tracking-[.14em] text-teal-deep">Games for Good 2026</p>
               <h1 className="mt-1 font-display text-[2rem] font-bold leading-tight text-ink">Share your photos</h1>
@@ -262,6 +262,7 @@ function PhotoDesk({ guest = false }) {
               Only add photos you took at Games for Good. Keep this page open until every photo shows done. Faces are read on this device to make each photo searchable. Ramsukrut may remove any photo.
             </p>
           )}
+          </>}
           {!guest && <>
           <h2 className="mt-10 font-display text-[1.3rem] font-bold text-ink">{canModerate?'Manage photos':'Event photos'}</h2>
           {canModerate && <p className="mt-2 text-sm text-muted">Hide is reversible. Delete permanently removes the photo from the gallery.</p>}
