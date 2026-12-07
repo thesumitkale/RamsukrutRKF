@@ -4,22 +4,37 @@ import {sync} from './players.mjs';
 const key='rkf-cricket-dec12-v1',$=s=>document.querySelector(s),say=t=>$('#msg').textContent=t;
 let data=blank(),slot=0,bowler=0;
 const ids=Array.from({length:8},(_,i)=>i+1),label=i=>i<6?'Group '+(i%2?'B':'A'):i===8?'Final':'Semi-final '+(i-5);
-function validate(d){
- if(d?.version!==1||!Array.isArray(d.matches)||d.matches.length!==9||!d.playoffs||typeof d.playoffs!=='object')throw Error();
- for(const [k,v] of Object.entries(d.playoffs))if(!/^[0-5](-[0-5]){1,2}$/.test(k)||!Array.isArray(v)||v.length!==new Set(v).size||v.slice().sort().join('-')!==k)throw Error();
- d.matches.forEach((m,i)=>{if(m===null)return;const p=pairing(d,i);
- if(!p||JSON.stringify(m.pair)!==JSON.stringify(p)||!p.includes(m.bat)||!Array.isArray(m.logs)||m.logs.length!==2)throw Error();
- if(m.forfeit!=null&&!p.includes(m.forfeit))throw Error();
- if(m.actions){if(!Array.isArray(m.actions)||m.actions.length!==2||!m.actions.every(a=>Array.isArray(a)&&a.length<=1500)||!p.every(n=>Array.isArray(m.sides?.[n])&&m.sides[n].length===8&&new Set(m.sides[n]).size===8&&m.sides[n].every(s=>typeof s==='string'&&s.length>0&&s.length<=120)))throw Error();
- sync(m);if(m.super!=null&&(!p.includes(m.super)||i<6||!complete(m)||total(m.logs[0]).r!==total(m.logs[1]).r))throw Error();return}
- m.logs.forEach((log,j)=>{if(!Array.isArray(log)||log.length>1000)throw Error();const sofar=[];if(j&&log.length&&!ended(total(m.logs[0])))throw Error();
- for(const entry of log){if(!Array.isArray(entry)||entry.length!==3)throw Error();const [e,n,x]=entry;
- if(!Object.hasOwn(events,e)||!permitted(sofar,n)||!Number.isInteger(x)||x<0||x>6||(!['Wd','Nb'].includes(e)&&x!==0)||ended(total(sofar),j?total(m.logs[0]).r+1:null))throw Error();sofar.push(entry)}
- });if(m.super!=null&&(!p.includes(m.super)||i<6||!complete(m)||total(m.logs[0]).r!==total(m.logs[1]).r))throw Error();
- });return d
-}
-try{const raw=localStorage.getItem(key);if(raw)data=validate(JSON.parse(raw))}catch{say('Saved scores could not be loaded. Restore a backup before scoring.')}
-function save(){try{localStorage.setItem(key,JSON.stringify(data));say('Saved on this device.')}catch{say('Device storage unavailable. Export a backup now.')}render()}
+import {validate} from './validate.mjs';
+const endpoint='https://agsnioiywaowamemocck.supabase.co/functions/v1/rkf-cricket-scores', clockey=key+'-cloud', pendingKey=key+'-unsent';
+let rev=-1,ready=false,busy=false,polling=false,pending=null,recovery=null,legacy=null;
+function readStore(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
+try{const old=validate(readStore(key+'-legacy')||(!readStore(clockey)&&readStore(key)));if(old.matches.some(Boolean)){legacy=old;remember(key+'-legacy',old)}}catch{}
+try{const v=readStore(pendingKey);if(v?.book){validate(v.book);pending=v}}catch{}
+function remember(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{say('Browser storage is full or unavailable. Export a backup before closing.')}}
+function gate(){const lock=!ready||busy||!!pending;$('#app').inert=lock;$('#import').disabled=lock;$('#restore').disabled=lock;$('#app').hidden=!ready;$('#backupSection').hidden=!ready;$('#retry').hidden=busy||(!pending&&ready);$('#recover').hidden=!ready||!(recovery||pending||legacy);$('#migrate').hidden=!ready||busy||data.matches.some(Boolean)||!legacy||!!pending}
+function cloud(t){$('#cloud').textContent=t;gate()}
+async function request(payload){const code=sessionStorage.getItem('gfg-desk');if(!code)throw Object.assign(Error('Open the organizer desk, sign in, then choose Cricket scorer.'),{status:401});
+ const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','x-desk-code':code},body:JSON.stringify(payload),signal:AbortSignal.timeout(15000),cache:'no-store'});if(!res.ok)throw Object.assign(Error('Server returned '+res.status),{status:res.status});return res.json()}
+function cache(){remember(key,data);remember(clockey,{revision:rev})}
+function clearPending(){pending=null;try{localStorage.removeItem(pendingKey)}catch{}}
+const synced=()=> 'Saved to cloud · revision '+rev+'. Other desk devices can resume here.';
+async function refresh(force=false){if(polling||busy||(!force&&pending))return;polling=true;const base=rev;
+ try{const o=await request({action:'load',revision:force?-1:rev});
+ if(busy||rev!==base||(!force&&pending))return;
+ if(o.book){const fresh=validate(o.book);data=fresh;rev=o.revision;cache();if(!ready||o.revision!==base)render()}
+ ready=true;
+ if(pending&&pending.write_id===o.write_id){clearPending()}
+ else if(pending&&pending.revision!==rev){recovery=pending.book;remember(key+'-recovery',recovery);clearPending();say('Another device saved first. The latest cloud score is loaded. Check it before re-entering your last action.')}
+ recovery=recovery||readStore(key+'-recovery');
+ cloud(pending?'Unsynced entry recovered. Reconnect to save it.':legacy&&!data.matches.some(Boolean)?'Cloud scorebook is empty. A previous local scorebook is available; import it only if it is the official one.':synced());
+ }catch(e){if(e.status===401){ready=false;cloud('Desk sign-in required. Open the organizer desk and select Cricket scorer.')}else{cloud('Cloud connection unavailable. Reconnect before handing over the scorebook.');$('#retry').hidden=false}}
+ finally{polling=false}}
+async function push(){if(!pending||busy||!ready)return;busy=true;cloud('Saving to cloud…');
+ try{const o=await request({action:'save',...pending});data=validate(pending.book);rev=o.revision;clearPending();cache();render();cloud(synced())}
+ catch(e){if(e.status===409){busy=false;await refresh(true);return}
+ if(e.status===401)ready=false;cloud(e.status===401?'Desk session unavailable. Sign in again.':'Not saved to cloud. The entry is held on this device. Reconnect before scoring another ball.')}
+ finally{busy=false;gate()}}
+function save(){if(!ready||busy||pending)return;pending={book:structuredClone(data),revision:rev,write_id:crypto.randomUUID()};remember(pendingKey,pending);render();void push()}
 function nextBat(m){return m.pair.find(id=>id!==m.bat)}
 const btn=(a,t,cls='')=>'<button type="button" class="'+cls+'" data-act="'+a+'">'+t+'</button>';
 function scoreline(m,j){const s=total(m.logs[j]);return teams[j?nextBat(m):m.bat]+' · '+s.r+'/'+s.w+' ('+overs(s.b)+')'}
@@ -52,6 +67,7 @@ function render(){const p=pairing(data,slot);$('#app').innerHTML='<section><h3>M
 function locked(){return slot<6?data.matches.slice(6).some(Boolean):slot<8&&!!data.matches[8]}
 $('#app').onchange=e=>{if(e.target.id==='slot'){slot=+e.target.value;bowler=0;render()}if(e.target.id==='bowler')bowler=+e.target.value};
 $('#app').onclick=e=>{const el=e.target.closest('[data-act]');if(!el)return;const [a,v]=el.dataset.act.split(':'),m=data.matches[slot],p=pairing(data,slot);
+ if(!ready||busy||pending)return;
  if(a==='rank'){const order=[...document.querySelectorAll('[data-rank="'+v+'"]')].map(e=>+e.value);if(new Set(order).size!==order.length)return say('Choose each team exactly once.');data.playoffs[v]=order;return save()}
  if(locked())return say('Later knockout matches have started. Earlier results are locked.');
  if(a==='pro'){try{data.matches[slot]=doAction(v,m,p,slot);if(slot<6&&v==='undo')data.playoffs={};save()}catch(err){say(err.message);document.querySelector('#msg')?.scrollIntoView({block:'nearest'})}return}
@@ -66,4 +82,8 @@ $('#app').onclick=e=>{const el=e.target.closest('[data-act]');if(!el)return;cons
  else return;save()
 };
 $('#backup').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='games-for-good-cricket-scorebook.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-$('#import').onclick=()=>$('#restore').click();$('#restore').onchange=async e=>{try{const f=e.target.files[0];if(!f||f.size>3000000)throw Error();const d=validate(JSON.parse(await f.text()));if(confirm('Replace this device’s scorebook with this backup?')){data=d;bowler=0;save()}}catch{say('Invalid scorebook. No scores were changed.')}e.target.value=''};render();
+$('#import').onclick=()=>$('#restore').click();$('#restore').onchange=async e=>{try{const f=e.target.files[0];if(!f||f.size>3000000)throw Error();const d=validate(JSON.parse(await f.text()));if(ready&&!busy&&!pending&&confirm('Replace the shared tournament scorebook for ALL desk users with this backup?')){data=d;bowler=0;save()}}catch{say('Invalid scorebook. No scores were changed.')}e.target.value=''};
+$('#retry').onclick=async()=>{await refresh(true);if(pending&&ready)await push()};
+$('#migrate').onclick=()=>{if(ready&&!data.matches.some(Boolean)&&!pending&&legacy&&confirm('Use this existing scorebook as the shared tournament?')){data=legacy;legacy=null;save()}};
+$('#recover').onclick=()=>{const v=recovery||pending?.book||legacy;if(!v)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(v)],{type:'application/json'}));a.download='cricket-recovery.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+gate();refresh(true);setInterval(()=>{if(!document.hidden&&!pending)refresh()},5000);window.addEventListener('focus',()=>refresh());
