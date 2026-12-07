@@ -166,6 +166,7 @@ export default function GfgDesk() {
               {TAB_LABEL[k]} ({live(k).length})
             </button>
           ))}
+          <a href="/gfgcricket/" className="rounded-full border border-sand bg-white px-4 py-2 text-[.9rem] font-semibold">Cricket scorer</a>
           <button onClick={()=>setTab('photos')} className={`rounded-full border border-sand px-4 py-2 text-[.9rem] font-semibold ${tab==='photos'?'bg-teal-ink text-white':'bg-white text-ink-2'}`}>Photos</button>
         </div>
         {tab==='photos' ? <GfgPhotoDesk embedded /> : <>
