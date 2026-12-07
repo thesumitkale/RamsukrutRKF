@@ -26,6 +26,7 @@ function PhotoDesk({ guest = false }) {
   const [code, setCode] = useState(() => sessionStorage.getItem('gfg-desk') || '')
   const [authed, setAuthed] = useState(guest)
   const [google, setGoogle] = useState(false)
+  const [canModerate,setCanModerate] = useState(false)
   const [gateErr, setGateErr] = useState('')
   const [day, setDay] = useState('badminton')
   const [queue, setQueue] = useState([]) // {id, name, state, faces, note}
@@ -38,7 +39,7 @@ function PhotoDesk({ guest = false }) {
   const confirmRef = useRef(null)
   useEffect(() => { if(target) confirmRef.current?.showModal() }, [target])
   async function deletePhoto(){
-    if(!target || deleting || guest) return
+    if(!target || deleting || guest || !canModerate) return
     setDeleting(true)
     try {
       const out=await post({ action:'delete', id:target.id })
@@ -68,6 +69,7 @@ function PhotoDesk({ guest = false }) {
   const open = async (theCode = code) => {
     try {
       const out = await post({ action: 'check' }, theCode)
+      setCanModerate(out.canModerate===true)
       setGoogle(!!out.google); setAuthed(true); sessionStorage.setItem('gfg-desk', theCode.trim())
       refresh(theCode)
       loadFaceKit(setKitNote).then(() => setKitNote('')).catch(() => setKitNote('The face matcher did not load. Refresh the page.'))
@@ -261,8 +263,8 @@ function PhotoDesk({ guest = false }) {
             </p>
           )}
           {!guest && <>
-          <h2 className="mt-10 font-display text-[1.3rem] font-bold text-ink">Manage photos</h2>
-          <p className="mt-2 text-sm text-muted">Hide is reversible. Delete permanently removes the photo from the gallery.</p>
+          <h2 className="mt-10 font-display text-[1.3rem] font-bold text-ink">{canModerate?'Manage photos':'Event photos'}</h2>
+          {canModerate && <p className="mt-2 text-sm text-muted">Hide is reversible. Delete permanently removes the photo from the gallery.</p>}
           <p role="status" className="mt-2 text-sm font-semibold">{message}</p>
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
             {list.slice(0, limit).map((p) => (
@@ -270,11 +272,11 @@ function PhotoDesk({ guest = false }) {
                 <img src={p.thumb} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
                 <div className="bg-white px-2 py-1 text-[.8rem]">
                   <span className="text-muted">{p.faces} faces{p.source === 'guest' ? ' · guest' : ''}</span>
-                  <div className="flex justify-between border-t border-sand"><button type="button" className="min-h-11 px-1 font-semibold text-teal-deep"
+                  {canModerate && <div className="flex justify-between border-t border-sand"><button type="button" className="min-h-11 px-1 font-semibold text-teal-deep"
                     onClick={async () => { await post({ action: p.removed_at ? 'restore' : 'remove', id: p.id }).catch(() => {}); refresh() }}>
                     {p.removed_at ? 'Restore' : 'Hide'}
                   </button>
-                  <button type="button" className="min-h-11 px-1 font-semibold text-red-700" onClick={()=>{setMessage('');setTarget(p)}}>Delete</button></div>
+                  <button type="button" className="min-h-11 px-1 font-semibold text-red-700" onClick={()=>{setMessage('');setTarget(p)}}>Delete</button></div>}
                 </div>
               </div>
             ))}
