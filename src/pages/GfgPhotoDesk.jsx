@@ -31,6 +31,23 @@ function PhotoDesk({ guest = false }) {
   const [queue, setQueue] = useState([]) // {id, name, state, faces, note}
   const [running, setRunning] = useState(false)
   const [list, setList] = useState([])
+  const [limit,setLimit] = useState(60)
+  const [target,setTarget] = useState(null)
+  const [deleting,setDeleting] = useState(false)
+  const [message,setMessage] = useState('')
+  const confirmRef = useRef(null)
+  useEffect(() => { if(target) confirmRef.current?.showModal() }, [target])
+  async function deletePhoto(){
+    if(!target || deleting || guest) return
+    setDeleting(true)
+    try {
+      const out=await post({ action:'delete', id:target.id })
+      if(out.deleted!==1) throw new Error('not_deleted')
+      setList(items=>items.filter(p=>p.id!==target.id))
+      setMessage('Photo permanently deleted.')
+    } catch { setMessage('Deletion was not confirmed. Refresh the desk before trying again.') }
+    finally { setDeleting(false);setTarget(null) }
+  }
   const [kitNote, setKitNote] = useState('')
   const [drag, setDrag] = useState(false)
   const files = useRef(new Map())
@@ -244,27 +261,31 @@ function PhotoDesk({ guest = false }) {
             </p>
           )}
           {!guest && <>
-          <h2 className="mt-10 font-display text-[1.3rem] font-bold text-ink">Live photos</h2>
-          <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-8">
-            {list.slice(0, 400).map((p) => (
+          <h2 className="mt-10 font-display text-[1.3rem] font-bold text-ink">Manage photos</h2>
+          <p className="mt-2 text-sm text-muted">Hide is reversible. Delete permanently removes the photo from the gallery.</p>
+          <p role="status" className="mt-2 text-sm font-semibold">{message}</p>
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+            {list.slice(0, limit).map((p) => (
               <div key={p.id} className={`relative overflow-hidden rounded-[4px] bg-sand ${p.removed_at ? 'opacity-40' : ''}`}>
                 <img src={p.thumb} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
-                <div className="flex items-center justify-between bg-white px-1.5 py-1 text-[.72rem]">
+                <div className="bg-white px-2 py-1 text-[.8rem]">
                   <span className="text-muted">{p.faces} faces{p.source === 'guest' ? ' · guest' : ''}</span>
-                  <button type="button" className="font-semibold text-clay-deep"
+                  <div className="flex justify-between border-t border-sand"><button type="button" className="min-h-11 px-1 font-semibold text-teal-deep"
                     onClick={async () => { await post({ action: p.removed_at ? 'restore' : 'remove', id: p.id }).catch(() => {}); refresh() }}>
                     {p.removed_at ? 'Restore' : 'Hide'}
                   </button>
-                  {p.removed_at && (
-                    <button type="button" className="font-semibold text-clay-deep"
-                      onClick={async () => { if (!window.confirm('Delete this photo and its face prints for good?')) return; await post({ action: 'delete', id: p.id }).catch(() => {}); refresh() }}>
-                      Delete
-                    </button>
-                  )}
+                  <button type="button" className="min-h-11 px-1 font-semibold text-red-700" onClick={()=>{setMessage('');setTarget(p)}}>Delete</button></div>
                 </div>
               </div>
             ))}
           </div>
+          {limit<list.length && <button className="btn-outline mt-4" onClick={()=>setLimit(n=>n+60)}>Show more photos</button>}
+          {target && <dialog ref={confirmRef} aria-labelledby="delete-title" className="m-auto w-[min(90vw,380px)] rounded-xl bg-white p-5 shadow-soft backdrop:bg-black/70" onCancel={e=>{e.preventDefault();if(!deleting)setTarget(null)}}>
+            <h2 id="delete-title" className="font-display text-xl font-bold">Delete this photo?</h2>
+            <img src={target.thumb} alt="Photo selected for deletion" className="my-3 h-44 w-full rounded bg-paper object-contain"/>
+            <p className="text-sm">This removes the photo, its thumbnail and its face-search records. This cannot be undone.</p>
+            <div className="mt-5 flex justify-end gap-3"><button autoFocus disabled={deleting} className="min-h-11 px-3" onClick={()=>setTarget(null)}>Cancel</button><button disabled={deleting} className="min-h-11 rounded-lg bg-red-700 px-4 font-semibold text-white" onClick={deletePhoto}>{deleting?'Deleting…':'Delete permanently'}</button></div>
+          </dialog>}
           </>}
         </div>
       </section>

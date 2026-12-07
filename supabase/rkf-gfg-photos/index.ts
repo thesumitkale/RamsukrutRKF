@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
     const {data}=await db.rpc("rkf_gallery_verify",{e:await digest("email",email),d:await digest("code",email+":"+code),s:await digest("session",token)});
     return data===true?json({ok:true,token}):json({ok:false,error:"invalid_code"},401);
   }
-  if(["browse","match","list","session"].includes(action)){
+  if(["browse","match","list","session","delete","remove","restore"].includes(action)){
     const token=req.headers.get("x-gallery-session")||"";
     if(token.length!==72)return json({ok:false,error:"login_required"},401);
     const {data}=await db.from("rkf_gallery_sessions").select("expires").eq("digest",await digest("session",token)).gt("expires",new Date().toISOString()).maybeSingle();
@@ -216,9 +216,17 @@ Deno.serve(async (req) => {
   if (action === "delete") {
     const ids = (Array.isArray(body.ids) ? body.ids : [body.id]).map(String).filter(Boolean).slice(0, 200);
     if (!ids.length) return json({ ok: false, error: "bad_request" }, 400);
-    const { data: rows } = await db.from("rkf_gfg_photos").select("id, path, thumb").in("id", ids);
+    const { data: rows, error: lookup } = await db.from("rkf_gfg_photos").select("id, path, thumb").in("id", ids);
+    if(lookup || !rows?.length) return json({ok:false,error:"not_found"},404);
     const paths = (rows || []).flatMap((r) => [r.path, r.thumb]);
-    if (paths.length) await db.storage.from(BUCKET).remove(paths);
+    const keep = new Set<string>();
+    for (const field of ["path","thumb"]) {
+      const {data:refs,error}=await db.from("rkf_gfg_photos").select("id,path,thumb").in(field,paths);
+      if(error)return json({ok:false,error:"lookup_failed"},500);
+      for(const row of refs||[])if(!ids.includes(row.id)){keep.add(row.path);keep.add(row.thumb)}
+    }
+    const unused=[...new Set(paths)].filter(path=>!keep.has(path));
+    if(unused.length){const {error}=await db.storage.from(BUCKET).remove(unused);if(error)return json({ok:false,error:"storage_failed"},500)}
     const { error } = await db.from("rkf_gfg_photos").delete().in("id", ids);
     if (error) return json({ ok: false, error: "delete_failed" }, 500);
     return json({ ok: true, deleted: (rows || []).length });
