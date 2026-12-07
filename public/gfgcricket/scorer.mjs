@@ -1,4 +1,6 @@
 import {teams,fixtures,events,blank,overs,total,ended,complete,winner,pairing,permitted,groups,ranks} from './engine.mjs';
+import {setup,panel,doAction} from './matchdesk.mjs';
+import {sync} from './players.mjs';
 const key='rkf-cricket-dec12-v1',$=s=>document.querySelector(s),say=t=>$('#msg').textContent=t;
 let data=blank(),slot=0,bowler=0;
 const ids=Array.from({length:8},(_,i)=>i+1),label=i=>i<6?'Group '+(i%2?'B':'A'):i===8?'Final':'Semi-final '+(i-5);
@@ -8,6 +10,8 @@ function validate(d){
  d.matches.forEach((m,i)=>{if(m===null)return;const p=pairing(d,i);
  if(!p||JSON.stringify(m.pair)!==JSON.stringify(p)||!p.includes(m.bat)||!Array.isArray(m.logs)||m.logs.length!==2)throw Error();
  if(m.forfeit!=null&&!p.includes(m.forfeit))throw Error();
+ if(m.actions){if(!Array.isArray(m.actions)||m.actions.length!==2||!m.actions.every(a=>Array.isArray(a)&&a.length<=1500)||!p.every(n=>Array.isArray(m.sides?.[n])&&m.sides[n].length===8&&new Set(m.sides[n]).size===8&&m.sides[n].every(s=>typeof s==='string'&&s.length>0&&s.length<=120)))throw Error();
+ sync(m);if(m.super!=null&&(!p.includes(m.super)||i<6||!complete(m)||total(m.logs[0]).r!==total(m.logs[1]).r))throw Error();return}
  m.logs.forEach((log,j)=>{if(!Array.isArray(log)||log.length>1000)throw Error();const sofar=[];if(j&&log.length&&!ended(total(m.logs[0])))throw Error();
  for(const entry of log){if(!Array.isArray(entry)||entry.length!==3)throw Error();const [e,n,x]=entry;
  if(!Object.hasOwn(events,e)||!permitted(sofar,n)||!Number.isInteger(x)||x<0||x>6||(!['Wd','Nb'].includes(e)&&x!==0)||ended(total(sofar),j?total(m.logs[0]).r+1:null))throw Error();sofar.push(entry)}
@@ -22,7 +26,8 @@ function scoreline(m,j){const s=total(m.logs[j]);return teams[j?nextBat(m):m.bat
 function matchPanel(){
  const m=data.matches[slot],pair=pairing(data,slot);
  if(!pair)return '<p>Waiting for the qualifying teams and any required playoff result.</p>';
- if(!m)return '<h2>'+pair.map(x=>teams[x]).join(' vs ')+'</h2><p>Choose the team batting first to open the scorecard.</p><div class="wrap">'+pair.map(x=>btn('start:'+x,teams[x])).join('')+'</div>';
+ if(!m)return setup(pair);
+ if(m.actions)return panel(m,slot);
  const j=ended(total(m.logs[0]))?1:0,s=total(m.logs[j]),bat=j?nextBat(m):m.bat,def=j?m.bat:nextBat(m),target=total(m.logs[0]).r+1;
  let html='<h2>'+pair.map(x=>teams[x]).join(' vs ')+'</h2>';
  if(complete(m)){const w=winner(m);html+='<h3>Result</h3><h2>'+(w==null?'Match tied':teams[w]+' won'+(m.forfeit!=null?' by forfeit':m.super!=null?' by Super Over':''))+'</h2>';
@@ -49,6 +54,7 @@ $('#app').onchange=e=>{if(e.target.id==='slot'){slot=+e.target.value;bowler=0;re
 $('#app').onclick=e=>{const el=e.target.closest('[data-act]');if(!el)return;const [a,v]=el.dataset.act.split(':'),m=data.matches[slot],p=pairing(data,slot);
  if(a==='rank'){const order=[...document.querySelectorAll('[data-rank="'+v+'"]')].map(e=>+e.value);if(new Set(order).size!==order.length)return say('Choose each team exactly once.');data.playoffs[v]=order;return save()}
  if(locked())return say('Later knockout matches have started. Earlier results are locked.');
+ if(a==='pro'){try{data.matches[slot]=doAction(v,m,p,slot);if(slot<6&&v==='undo')data.playoffs={};save()}catch(err){say(err.message);document.querySelector('#msg')?.scrollIntoView({block:'nearest'})}return}
  if(a==='start'&&p&&!m)data.matches[slot]={pair:p,bat:+v,logs:[[],[]]};
  else if(!m)return;
  else if(a==='ball'&&!complete(m)){const j=ended(total(m.logs[0]))?1:0;if(!permitted(m.logs[j],bowler))return say('Choose an eligible bowler first.');

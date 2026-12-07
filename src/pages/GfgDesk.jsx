@@ -3,6 +3,7 @@
    Remove only hides a row (it shows under Removed and comes back with one tap). */
 import { useEffect, useMemo, useState } from 'react'
 import GfgPhotoDesk from './GfgPhotoDesk.jsx'
+import {cricketSquads} from '../components/cricketSquads.js'
 import { JOBFAIR_KEY } from '../content/jobfair.js'
 import { GFG_DESK, DAY_HEALTH, DAY_EDU } from '../content/gfg.js'
 
@@ -166,7 +167,7 @@ export default function GfgDesk() {
               {TAB_LABEL[k]} ({live(k).length})
             </button>
           ))}
-          <a href="/gfgcricket/" className="rounded-full border border-sand bg-white px-4 py-2 text-[.9rem] font-semibold">Cricket scorer</a>
+          <a href="/gfgcricket/" onClick={()=>sessionStorage.setItem('cricket-squads',JSON.stringify(cricketSquads(data.roster)))} className="rounded-full border border-sand bg-white px-4 py-2 text-[.9rem] font-semibold">Cricket scorer</a>
           <button onClick={()=>setTab('photos')} className={`rounded-full border border-sand px-4 py-2 text-[.9rem] font-semibold ${tab==='photos'?'bg-teal-ink text-white':'bg-white text-ink-2'}`}>Photos</button>
         </div>
         {tab==='photos' ? <GfgPhotoDesk embedded /> : <>

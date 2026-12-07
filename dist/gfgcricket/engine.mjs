@@ -2,6 +2,7 @@ export const teams=['Vervotech Challengers','Dhiti Dhurandars','Zentrum Spartans
 export const fixtures=[[0,1],[3,4],[1,2],[4,5],[2,0],[5,3]];
 export const overs=b=>Math.floor(b/6)+'.'+b%6;
 export const events={'0':[0,1,0],'1':[1,1,0],'2':[2,1,0],'3':[3,1,0],'4':[4,1,0],'5':[5,1,0],'6':[6,1,0],W:[0,1,1],Wd:[1,0,0],Nb:[1,0,0]};
+Object.assign(events,{WdW:[1,0,1],NbW:[1,0,1],B:[0,1,0],Lb:[0,1,0]});
 export function total(log){return log.reduce((s,[e,,extra=0])=>{let [r,b,w]=events[e];return {r:s.r+r+extra,b:s.b+b,w:s.w+w}}, {r:0,b:0,w:0})}
 export const ended=(s,target)=>s.b>=48||s.w>=7||(target!=null&&s.r>=target);
 export function permitted(log,n){
