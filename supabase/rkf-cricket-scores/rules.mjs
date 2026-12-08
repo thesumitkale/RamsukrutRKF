@@ -1,7 +1,7 @@
 // Canonical tournament settings and captain-facing copy. Build generates web/PDF copies.
-export const config={version:'2026-12-08.1',players:8,overs:7,ballsPerOver:6,maxRepeatBowlers:2,maxBouncers:1,outsideLimit:2,
- teams:['Vervotech Challengers','Dhiti Dhurandars','Zentrum Spartans','Zeal Strikers','Bazigar','Zentrum Titans'],
- groups:[[0,1,5],[4,3,2]],fixtures:[[0,1],[4,3],[1,5],[3,2],[0,5],[4,2]],
+export const config={version:'2026-12-08.2',players:8,overs:7,ballsPerOver:6,maxRepeatBowlers:2,maxBouncers:1,outsideLimit:2,
+ teams:['Vervotech Challengers','Dhiti Dhurandars','Zentrum Spartans','Zeal Strikers','VantisCorp Baazigars','Zentrum Titans'],
+ groups:[[5,4,1],[3,0,2]],fixtures:[[5,4],[3,0],[4,1],[0,2],[5,1],[3,2]],
  sections:[
  ['Match format',[
  ['Playing eight','Name 8 registered players per match, including the on-field captain, from a squad of up to 12 plus the captain.'],
