@@ -1,4 +1,4 @@
-/* Ramsukrut Games for Good, 5 and 12 December 2026, Wadgaon Sheri and Viman Nagar, Pune.
+/* Ramsukrut Games for Good, 5 and 12 December 2026, Wadgaon Sheri and Rahatani.
    Public page with three registration forms: company, player, volunteer.
    Submissions post to the rkf-gfg-submit edge function, which writes one row
    per person or company. A repeat on the same mobile (or company name) updates
