@@ -309,6 +309,7 @@ export default function GamesForGood() {
                     <h3 className="mt-2 font-display text-[1.8rem] font-bold leading-tight">{d.name}</h3>
                     <p className="mt-1 text-[.95rem] text-white/75">{d.date}</p>
                     <a href={d.map} target="_blank" rel="noreferrer" className="mt-2 flex items-start gap-2 text-[.92rem] text-white/85 underline underline-offset-2 hover:text-white"><MapPin className="mt-0.5 h-4 w-4 shrink-0" />{d.venue} · Directions</a>
+                    {d.name==='Run for Education' && <a className="mt-3 inline-block rounded-full bg-white px-4 py-2 text-sm font-bold text-teal-ink" href="/gfgcricket/live/">Cricket rules, fixtures &amp; live scores</a>}
                   </div>
                   <div className="p-6 md:p-7">
                     <p className="text-[1rem] leading-[1.65] text-ink-2">{d.why}</p>

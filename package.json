@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "cp supabase/rkf-cricket-scores/rules.mjs public/gfgcricket/rules.mjs",
     "build": "vite build && mkdir -p dist/jobfairfeedback && cp dist/index.html dist/jobfairfeedback/index.html && mkdir -p dist/gamesforgood && cp dist/index.html dist/gamesforgood/index.html && mkdir -p dist/gfgteams && cp dist/index.html dist/gfgteams/index.html && mkdir -p dist/gfgphotos && cp dist/index.html dist/gfgphotos/index.html && mkdir -p dist/gfgupload && cp dist/index.html dist/gfgupload/index.html && node scripts/gfg-meta.mjs",
     "preview": "vite preview"
   },

@@ -1,9 +1,15 @@
 import {createClient} from "jsr:@supabase/supabase-js@2";
 import {validate} from "./validate.mjs";
+import {spectator} from "./public.mjs";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type, x-desk-code","Access-Control-Allow-Methods":"POST, OPTIONS","Cache-Control":"no-store"};
 const reply=(out:unknown,status=200)=>Response.json(out,{status,headers:cors});
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
+ if(req.method==="GET" && new URL(req.url).searchParams.get("view")==="public"){
+  const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false}});
+  const {data,error}=await db.from("rkf_gfg_cricket_scorebook").select("book,revision,updated_at").eq("id","dec12-2026").single();
+  return error?reply({error:"unavailable"},503):reply(spectator(data));
+ }
  if(req.method!=="POST")return reply({error:"post_only"},405);
  const code=req.headers.get("x-desk-code")||"",hash=Deno.env.get("GFG_SCORE_DESK_SHA256");
  if(!code||!hash||Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(code))),b=>b.toString(16).padStart(2,"0")).join("")!==hash)return reply({error:"desk_required"},401);

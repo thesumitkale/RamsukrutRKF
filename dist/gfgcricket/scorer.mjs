@@ -40,7 +40,7 @@ const btn=(a,t,cls='')=>'<button type="button" class="'+cls+'" data-act="'+a+'">
 function scoreline(m,j){const s=total(m.logs[j]);return teams[j?nextBat(m):m.bat]+' · '+s.r+'/'+s.w+' ('+overs(s.b)+')'}
 function matchPanel(){
  const m=data.matches[slot],pair=pairing(data,slot);
- if(!pair)return '<p>Waiting for the qualifying teams and any required playoff result.</p>';
+ if(!pair)return '<p>Waiting for the qualifying teams and any required umpire’s ruling.</p>';
  if(!m)return setup(pair);
  if(m.actions)return panel(m,slot);
  const j=ended(total(m.logs[0]))?1:0,s=total(m.logs[j]),bat=j?nextBat(m):m.bat,def=j?m.bat:nextBat(m),target=total(m.logs[0]).r+1;
@@ -49,7 +49,7 @@ function matchPanel(){
  if(m.forfeit==null)html+='<p>'+scoreline(m,0)+'<br>'+scoreline(m,1)+'</p>';
  if(w==null&&slot>=6)html+='<p>Play a Super Over. If tied, repeat. Record the winner:</p>'+pair.map(n=>btn('super:'+n,teams[n])).join(' ');
  }else{
- html+='<h3>Innings '+(j+1)+' · '+teams[bat]+'</h3><div class="score">'+s.r+'/'+s.w+'</div><p>'+overs(s.b)+' of 8 overs'+(j?' · Target '+target+' · Need '+(target-s.r)+' from '+(48-s.b)+' balls':'')+'</p>';
+ html+='<h3>Innings '+(j+1)+' · '+teams[bat]+'</h3><div class="score">'+s.r+'/'+s.w+'</div><p>'+overs(s.b)+' of 7 overs'+(j?' · Target '+target+' · Need '+(target-s.r)+' from '+(42-s.b)+' balls':'')+'</p>';
  if(j)html+='<p class="muted">First innings: '+scoreline(m,0)+'</p>';
  let options=ids.filter(n=>permitted(m.logs[j],n));if(!options.includes(bowler))bowler=options.length===1?options[0]:0;
  html+='<label>Bowler · '+teams[def]+'<select id="bowler"><option value="0">Choose player number (1–8)</option>'+options.map(n=>'<option value="'+n+'" '+(n===bowler?'selected':'')+'>Player '+n+'</option>').join('')+'</select></label><p class="muted">Assign a fixed number 1–8 to each fielder for this innings. Two bowlers may take a second over; no consecutive overs.</p>';
@@ -61,9 +61,9 @@ function matchPanel(){
  return html+'</div>'
 }
 function standings(g){const rows=ranks(data,g);let html='<section><h3>Group '+('AB'[g])+'</h3><table><thead><tr><th>Team</th><th>P</th><th>W</th><th>Pts</th><th>NRR</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+teams[r.id]+'</td><td>'+r.p+'</td><td>'+r.w+'</td><td>'+r.pts+'</td><td>'+(r.nrr==null?'—':(r.nrr>=0?'+':'')+r.nrr.toFixed(3))+'</td></tr>').join('')+'</tbody></table>';
- if(rows.every(r=>r.p===2))for(const b of groups(data,g).filter(b=>b.pending)){const list=b.rows.map(r=>r.id),k=list.slice().sort().join('-');html+='<p>Still level. Record the on-field playoff order (first to last):</p>'+list.map((_,i)=>'<label>Place '+(i+1)+' <select data-rank="'+k+'">'+list.map(n=>'<option value="'+n+'">'+teams[n]+'</option>').join('')+'</select></label>').join(' ')+btn('rank:'+k,'Save playoff result')}
+ if(rows.every(r=>r.p===2))for(const b of groups(data,g).filter(b=>b.pending)){const list=b.rows.map(r=>r.id),k=list.slice().sort().join('-');html+='<p>Still level. Record the order confirmed by the umpire (first to last):</p>'+list.map((_,i)=>'<label>Place '+(i+1)+' <select data-rank="'+k+'">'+list.map(n=>'<option value="'+n+'">'+teams[n]+'</option>').join('')+'</select></label>').join(' ')+btn('rank:'+k,'Save umpire’s ruling')}
  return html+'</section>'}
-function render(){const p=pairing(data,slot);$('#app').innerHTML='<section><h3>Match control</h3><label>Fixture <select id="slot">'+data.matches.map((m,i)=>{const pp=pairing(data,i);return '<option value="'+i+'" '+(i===slot?'selected':'')+'>'+String(i+1).padStart(2,'0')+' · '+label(i)+(pp?' · '+pp.map(n=>teams[n]).join(' vs '):'')+'</option>'}).join('')+'</select></label>'+matchPanel()+'</section><h2>Group standings</h2><div class="grid">'+standings(0)+standings(1)+'</div><p class="muted">Completed group matches only. Points → net run rate → two-team head-to-head → playoff if still level. Walkovers award points without runs or balls. All-out innings count as 48 balls for NRR. A dash means no rate yet.</p>'}
+function render(){const p=pairing(data,slot);$('#app').innerHTML='<section><h3>Match control</h3><label>Fixture <select id="slot">'+data.matches.map((m,i)=>{const pp=pairing(data,i);return '<option value="'+i+'" '+(i===slot?'selected':'')+'>'+String(i+1).padStart(2,'0')+' · '+label(i)+(pp?' · '+pp.map(n=>teams[n]).join(' vs '):'')+'</option>'}).join('')+'</select></label>'+matchPanel()+'</section><h2>Group standings</h2><div class="grid">'+standings(0)+standings(1)+'</div><p class="muted">Completed group matches only. Points → head-to-head → net run rate → playoff if still level. No result: 1 point each. No-results and walkovers do not count for NRR. All-out innings count as 42 balls for NRR. A dash means no rate yet.</p>'}
 function locked(){return slot<6?data.matches.slice(6).some(Boolean):slot<8&&!!data.matches[8]}
 $('#app').onchange=e=>{if(e.target.id==='slot'){slot=+e.target.value;bowler=0;render()}if(e.target.id==='bowler')bowler=+e.target.value};
 $('#app').onclick=e=>{const el=e.target.closest('[data-act]');if(!el)return;const [a,v]=el.dataset.act.split(':'),m=data.matches[slot],p=pairing(data,slot);

@@ -62,7 +62,7 @@ export const gfg = {
       img: '/img/gfg/day-cricket.jpg', alt: 'A floodlit cricket turf in the city at dusk', date: 'Saturday, 12 December 2026',
       venue: 'Box cricket turf, Viman Nagar', map: 'https://maps.app.goo.gl/YAV2ugSeTfXHEzu1A',
       why: 'Rural young people have the ability. What they often don\u2019t have is good schooling, guidance and a way to reach employers. Run for Education supports the path from the classroom to a first job.',
-      how: ['Company men\u2019s cricket: 6 teams, 8 a side', 'Squads of up to 12 players plus the captain', 'Two groups of three, then semi-finals and the final', 'Two separate women\u2019s matches on the day'],
+      how: ['Company men\u2019s cricket: 6 teams, 8 a side, 7 overs per innings', 'Squads of up to 12 players plus the captain', 'Two groups of three, then semi-finals and the final', 'Women\u2019s match pending organizer confirmation'],
     },
   ],
   included: {

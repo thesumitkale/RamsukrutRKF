@@ -334,7 +334,7 @@ export default function TeamSheet() {
           </p>
           <div className="mt-6 grid max-w-xl gap-2 text-[.92rem] text-white/80 sm:grid-cols-2">
             <p><span className="font-semibold text-white">Sat 5 Dec</span> · Badminton: mixed doubles, women&rsquo;s doubles · LSBI Badminton Arena, Wadgaon Sheri</p>
-            <p><span className="font-semibold text-white">Sat 12 Dec</span> · Box cricket: company men&rsquo;s cricket (6 teams, 8 a side), plus women&rsquo;s matches · Box cricket turf, Viman Nagar</p>
+            <p><span className="font-semibold text-white">Sat 12 Dec</span> · Box cricket: company men&rsquo;s cricket (6 teams, 8 a side, 7 overs per innings) · Box cricket turf, Viman Nagar</p>
           </div>
         </div>
       </section>
