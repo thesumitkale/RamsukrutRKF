@@ -12,14 +12,14 @@ const pages = [
     url: 'https://ramsukrut.com/gamesforgood',
     title: 'Games for Good 2026 | Ramsukrut Kalyan Foundation',
     ogTitle: 'Games for Good: company sport for rural health and education',
-    desc: 'Box cricket, Sat 12 Dec at Sportszy Arena. Team reporting and play: 8:00 AM IST. Hosts: Sanjay and Srushti. Commentators: Yogesh and Ganesh. Official scoring: Ramsukrut Desk.',
+    desc: 'Box cricket, Sat 12 Dec at Sportszy Arena. Team reporting: 8:00 AM IST. First match: 9:00 AM IST. Hosts: Sanjay and Srushti. Commentators: Yogesh and Ganesh. Official scoring: Ramsukrut Desk.',
   },
   {
     file: 'dist/gfgteams/index.html',
     url: 'https://ramsukrut.com/gfgteams',
     title: 'Team sheet | Games for Good 2026 | Ramsukrut Kalyan Foundation',
     ogTitle: 'Games for Good team sheet: players and cricket captains',
-    desc: 'Box cricket team sheet, Sat 12 Dec. Team reporting and play: 8:00 AM IST. Hosts: Sanjay and Srushti. Commentators: Yogesh and Ganesh. Official scoring: Ramsukrut Desk.',
+    desc: 'Box cricket team sheet, Sat 12 Dec. Team reporting: 8:00 AM IST. First match: 9:00 AM IST. Hosts: Sanjay and Srushti. Commentators: Yogesh and Ganesh. Official scoring: Ramsukrut Desk.',
   },
   {
     file: 'dist/gfgphotos/index.html',

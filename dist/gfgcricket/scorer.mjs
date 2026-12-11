@@ -1,9 +1,10 @@
 import {teams,fixtures,events,blank,overs,total,ended,complete,winner,pairing,permitted,groups,ranks} from './engine.mjs';
+import {config} from './rules.mjs';
 import {setup,panel,doAction} from './matchdesk.mjs';
 import {sync} from './players.mjs';
 const key='rkf-cricket-dec12-v1',$=s=>document.querySelector(s),say=t=>$('#msg').textContent=t;
 let data=blank(),slot=0,bowler=0;
-const ids=Array.from({length:8},(_,i)=>i+1),label=i=>i<6?'Group '+(i%2?'B':'A'):i===8?'Final':'Semi-final '+(i-5);
+const ids=Array.from({length:8},(_,i)=>i+1),label=i=>config.matchTimes[i]+' IST · '+(i<6?'Group '+(i%2?'B':'A'):i===8?'Final':'Semi-final '+(i-5));
 import {validate} from './validate.mjs';
 const endpoint='https://agsnioiywaowamemocck.supabase.co/functions/v1/rkf-cricket-scores', clockey=key+'-cloud', pendingKey=key+'-unsent';
 let rev=-1,ready=false,busy=false,polling=false,pending=null,recovery=null,legacy=null;

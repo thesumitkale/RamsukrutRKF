@@ -5,7 +5,7 @@ export function spectator(row){
  const matches=state.matches.map((m,i)=>{
  const pair=m?.pair||pairing(state,i),s=i<6?'Group '+(i%2?'B':'A'):i===8?'Final':'Semi-final '+(i-5);
  const fallback=i===6?['Winner A','Runner-up B']:i===7?['Winner B','Runner-up A']:['Winner SF1','Winner SF2'];
- const o={number:i+1,stage:s,teams:pair?pair.map(n=>teams[n]):fallback,status:'Upcoming',innings:[],result:null};
+ const o={number:i+1,time:config.matchTimes[i],stage:s,teams:pair?pair.map(n=>teams[n]):fallback,status:'Upcoming',innings:[],result:null};
  if(!m)return o;
  o.status=complete(m)?'Complete':'Live';const w=winner(m);
  if(o.status==='Complete')o.result=m.noResult?'No result':w==null?'Tied':teams[w]+' won'+(m.super!=null?' by Super Over':m.forfeit!=null?' by walkover':'');

@@ -150,7 +150,7 @@ export default function GfgDesk() {
           <p className="text-[.85rem] text-muted">{at ? `Updated ${fmt(at.toISOString())} · refreshes every 30s` : ''}{err && <span className="ml-2 text-clay-deep">{err}</span>}</p>
         </div>
 
-        <p className="mt-4 rounded-lg bg-white p-3 text-sm">Box cricket · Sat 12 Dec · Sportszy Arena, Rahatani. Team reporting and play: 8:00 AM IST. Hosts: Sanjay and Srushti. Commentators: Yogesh and Ganesh. Official scoring: Ramsukrut Desk → Cricket scorer.</p>
+        <p className="mt-4 rounded-lg bg-white p-3 text-sm">Box cricket · Sat 12 Dec · Sportszy Arena, Rahatani. Team reporting: 8:00 AM IST. First match: 9:00 AM IST. Hosts: Sanjay and Srushti. Commentators: Yogesh and Ganesh. Official scoring: Ramsukrut Desk → Cricket scorer.</p>
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {stats.map(([t, n, sub]) => (
             <div key={t} className="rounded-[8px] border border-sand bg-white p-4">
