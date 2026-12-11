@@ -12,14 +12,14 @@ const pages = [
     url: 'https://ramsukrut.com/gamesforgood',
     title: 'Games for Good 2026 | Ramsukrut Kalyan Foundation',
     ogTitle: 'Games for Good: company sport for rural health and education',
-    desc: 'Rally for Health (badminton, Sat 5 Dec) and Run for Education (box cricket, Sat 12 Dec) in Pune. Register your company, join as a player or volunteer.',
+    desc: 'Box cricket, Sat 12 Dec at Sportszy Arena. Team reporting and play: 8:00 AM IST. Hosts: Sanjay and Srushti. Commentators: Yogesh and Ganesh. Official scoring: Ramsukrut Desk.',
   },
   {
     file: 'dist/gfgteams/index.html',
     url: 'https://ramsukrut.com/gfgteams',
     title: 'Team sheet | Games for Good 2026 | Ramsukrut Kalyan Foundation',
     ogTitle: 'Games for Good team sheet: players and cricket captains',
-    desc: 'Add your name, employee ID, T-shirt size and lucky number for Games for Good. Badminton on Sat 5 Dec, box cricket on Sat 12 Dec. Cricket captains can enter their whole team.',
+    desc: 'Box cricket team sheet, Sat 12 Dec. Team reporting and play: 8:00 AM IST. Hosts: Sanjay and Srushti. Commentators: Yogesh and Ganesh. Official scoring: Ramsukrut Desk.',
   },
   {
     file: 'dist/gfgphotos/index.html',

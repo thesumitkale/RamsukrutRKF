@@ -59,7 +59,7 @@ export const gfg = {
     },
     {
       tag: 'Day 2 \u00b7 Box cricket', name: 'Run for Education',
-      img: '/img/gfg/day-cricket.jpg', alt: 'A floodlit cricket turf in the city at dusk', date: 'Saturday, 12 December 2026',
+      img: '/img/gfg/day-cricket.jpg', alt: 'A floodlit cricket turf in the city at dusk', date: 'Saturday, 12 December 2026 · Team reporting and start: 8:00 AM IST', crew: 'Hosts: Sanjay and Srushti. Commentators: Yogesh and Ganesh.', scoring: 'Official scoring: Ramsukrut Desk. Follow the public scoreboard for live scores.',
       venue: 'Sportszy Arena, near Sharda English Medium School, Krushna Colony, Rahatani, Pimpri-Chinchwad', map: 'https://share.google/y6fXAGJaYM5QQge9x',
       why: 'Rural young people have the ability. What they often don\u2019t have is good schooling, guidance and a way to reach employers. Run for Education supports the path from the classroom to a first job.',
       how: ['Company men\u2019s cricket: 6 teams, 8 a side, 7 overs per innings', 'Squads of up to 12 players plus the captain', 'Two groups of three, then semi-finals and the final', 'Women\u2019s match pending organizer confirmation'],

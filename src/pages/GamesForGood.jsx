@@ -256,6 +256,7 @@ export default function GamesForGood() {
                 <p className="mt-2 font-display text-[1.45rem] font-bold leading-tight">{d.name}</p>
                 <p className="mt-1 flex items-center gap-2 text-[.92rem] text-white/75"><Calendar className="h-4 w-4" />{d.date}</p>
                 <a href={d.map} target="_blank" rel="noreferrer" className="mt-1 flex items-start gap-2 text-[.92rem] text-white/75 underline-offset-2 hover:text-white hover:underline"><MapPin className="mt-0.5 h-4 w-4 shrink-0" />{d.venue}</a>
+                {d.crew && <p className="mt-2 text-sm text-white/85">{d.crew} {d.scoring}</p>}
               </div>
             ))}
           </div>
@@ -309,6 +310,7 @@ export default function GamesForGood() {
                     <h3 className="mt-2 font-display text-[1.8rem] font-bold leading-tight">{d.name}</h3>
                     <p className="mt-1 text-[.95rem] text-white/75">{d.date}</p>
                     <a href={d.map} target="_blank" rel="noreferrer" className="mt-2 flex items-start gap-2 text-[.92rem] text-white/85 underline underline-offset-2 hover:text-white"><MapPin className="mt-0.5 h-4 w-4 shrink-0" />{d.venue} · Directions</a>
+                    {d.crew && <p className="mt-2 text-sm text-white/85">{d.crew} {d.scoring}</p>}
                     {d.name==='Run for Education' && <a className="mt-3 inline-block rounded-full bg-white px-4 py-2 text-sm font-bold text-teal-ink" href="/gfgcricket/live/">Cricket rules, fixtures &amp; live scores</a>}
                   </div>
                   <div className="p-6 md:p-7">

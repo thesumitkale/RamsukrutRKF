@@ -334,7 +334,7 @@ export default function TeamSheet() {
           </p>
           <div className="mt-6 grid max-w-xl gap-2 text-[.92rem] text-white/80 sm:grid-cols-2">
             <p><span className="font-semibold text-white">Sat 5 Dec</span> · Badminton: mixed doubles, women&rsquo;s doubles · LSBI Badminton Arena, Wadgaon Sheri</p>
-            <p><span className="font-semibold text-white">Sat 12 Dec</span> · Box cricket: company men&rsquo;s cricket (6 teams, 8 a side, 7 overs per innings) · <a className="underline" href="https://share.google/y6fXAGJaYM5QQge9x" target="_blank" rel="noreferrer">Sportszy Arena, Rahatani · Directions</a></p>
+            <p><span className="font-semibold text-white">Sat 12 Dec</span> · Box cricket: company men&rsquo;s cricket (6 teams, 8 a side, 7 overs per innings) · <a className="underline" href="https://share.google/y6fXAGJaYM5QQge9x" target="_blank" rel="noreferrer">Sportszy Arena, Rahatani · Directions</a><br/>Team reporting and start: 8:00 AM IST.<br/> Hosts: Sanjay and Srushti. Commentators: Yogesh and Ganesh. Official scoring: Ramsukrut Desk. <a className="underline" href="/gfgcricket/live/">Follow live scores</a>.</p>
           </div>
         </div>
       </section>

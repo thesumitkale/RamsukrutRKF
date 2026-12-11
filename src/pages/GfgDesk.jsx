@@ -150,6 +150,7 @@ export default function GfgDesk() {
           <p className="text-[.85rem] text-muted">{at ? `Updated ${fmt(at.toISOString())} · refreshes every 30s` : ''}{err && <span className="ml-2 text-clay-deep">{err}</span>}</p>
         </div>
 
+        <p className="mt-4 rounded-lg bg-white p-3 text-sm">Box cricket · Sat 12 Dec · Sportszy Arena, Rahatani. Team reporting and play: 8:00 AM IST. Hosts: Sanjay and Srushti. Commentators: Yogesh and Ganesh. Official scoring: Ramsukrut Desk → Cricket scorer.</p>
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {stats.map(([t, n, sub]) => (
             <div key={t} className="rounded-[8px] border border-sand bg-white p-4">
@@ -168,6 +169,7 @@ export default function GfgDesk() {
             </button>
           ))}
           <a href="/gfgcricket/" onClick={()=>sessionStorage.setItem('cricket-squads',JSON.stringify(cricketSquads(data.roster)))} className="rounded-full border border-sand bg-white px-4 py-2 text-[.9rem] font-semibold">Cricket scorer</a>
+          <a className="text-sm underline" href="/gfgcricket/live/">Public scoreboard</a>
           <button onClick={()=>setTab('photos')} className={`rounded-full border border-sand px-4 py-2 text-[.9rem] font-semibold ${tab==='photos'?'bg-teal-ink text-white':'bg-white text-ink-2'}`}>Photos</button>
         </div>
         {tab==='photos' ? <GfgPhotoDesk embedded /> : <>

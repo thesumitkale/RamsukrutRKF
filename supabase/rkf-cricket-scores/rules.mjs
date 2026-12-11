@@ -1,5 +1,5 @@
 // Canonical tournament settings and captain-facing copy. Build generates web/PDF copies.
-export const config={version:'2026-12-08.2',players:8,overs:7,ballsPerOver:6,maxRepeatBowlers:2,maxBouncers:1,outsideLimit:2,
+export const config={version:'2026-12-11.1',players:8,overs:7,ballsPerOver:6,maxRepeatBowlers:2,maxBouncers:1,outsideLimit:2,
  teams:['Vervotech Challengers','Dhiti Dhurandars','Zentrum Spartans','Zeal Strikers','VantisCorp Baazigars','Zentrum Titans'],
  groups:[[5,4,1],[3,0,2]],fixtures:[[5,4],[3,0],[4,1],[0,2],[5,1],[3,2]],
  sections:[
@@ -18,7 +18,10 @@ export const config={version:'2026-12-08.2',players:8,overs:7,ballsPerOver:6,max
  ['Net run rate','Group scoring rate minus group conceding rate, using aggregate runs and legal balls. All out counts as 7 overs. An early chase uses actual balls faced. No-results and walkovers are excluded from NRR.'],
  ['Knockouts','A winner plays B runner-up; B winner plays A runner-up. The winners meet in the final. A tied knockout goes to a Super Over; repeat if tied.']]],
  ['Match day',[
- ['Reporting and kit','Wear the numbered event T-shirt and report 10 minutes before your slot. At 5 minutes late, opponents choose who bats first; at 10 minutes late, the team forfeits.'],
+ ['Time and venue','All teams report at 8:00 AM IST. Play starts at 8:00 AM IST on Saturday, 12 December at Sportszy Arena, Rahatani.'],
+ ['Match-day team','Hosts: Sanjay and Srushti. Commentators: Yogesh and Ganesh.'],
+ ['Official scoring','Official scoring: Ramsukrut Desk. Follow the public scoreboard for live scores.'],
+ ['Reporting and kit','Wear your numbered event T-shirt. All teams report at 8:00 AM; for subsequent matches be at the turf 10 minutes before your slot. At 5 minutes late, opponents choose who bats first; at 10 minutes late, the team forfeits.'],
  ['Umpiring','The umpire has the final say on all calls, including leg movement, over-speed and no-balls, and decides any situation not covered here. Net and boundary rules are briefed on site.'],
  ['Conduct','Only captains speak to the umpire. Unsporting behaviour: warning, then a 5-run penalty, then removal from the match.']]]
  ]};
