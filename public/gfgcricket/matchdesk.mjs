@@ -11,6 +11,13 @@ const openDetails=(label,content)=>'<details><summary>'+label+'</summary>'+conte
 const table=(heads,rows)=>'<div class="scroll"><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 export let squads=[];
 try { const stored=JSON.parse(sessionStorage.getItem('cricket-squads')||'[]');if(Array.isArray(stored)&&stored.length===6)squads=stored }catch{}
+// Also refresh the options for scorers whose Desk tab predates the squad update.
+if(Array.isArray(squads[0])){
+ for(const name of ['Prateek','Nisarg']){
+  if(!squads[0].some(v=>String(v).trim().split(/\s+/)[0].toLowerCase()===name.toLowerCase()))squads[0].push(name);
+ }
+ squads[0].sort();
+}
 export function setup(p){return '<h2>'+p.map(n=>teams[n]).join(' vs ')+'</h2>'+(!squads.length?'<p>Open the organizer desk and choose Cricket scorer to load the six registered squads.</p><a class="launch" href="/#/gfg-desk">Open organizer desk</a>':'<p>Pick exactly eight from each registered squad. The remaining players sit out this fixture.</p><div class="grid">'+p.map(n=>'<fieldset><legend>'+teams[n]+'</legend><small>'+squads[n].length+' squad members · choose 8</small>'+squads[n].map((s,i)=>'<label class="pick"><input type="checkbox" name="side'+n+'" value="'+i+'"> '+esc(s)+'</label>').join('')+'</fieldset>').join('')+'</div><div class="wrap">'+menu('batting','Batting first',p.map(n=>opt(n,teams[n])).join(''))+bt('start','Confirm playing eights','primary')+'</div>')}
 function ctx(m){const ss=sync(m),j=ss[0].done?1:0,bs=m.bat,fs=m.pair.find(n=>n!==bs);return {ss,j,x:ss[j],bat:m.sides[j?fs:bs],field:m.sides[j?bs:fs],team:j?fs:bs,def:j?bs:fs}}
 function cards(m,j,x){const batting=j?m.pair.find(n=>n!==m.bat):m.bat,fielding=m.pair.find(n=>n!==batting),bb=m.sides[batting],ff=m.sides[fielding];const who=i=>esc(ff[i]);

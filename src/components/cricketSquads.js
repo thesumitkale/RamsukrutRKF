@@ -9,5 +9,8 @@ export function cricketSquads(rows){
       const name=(zh&&fixed[id])||String(row.name||"").trim().toLowerCase().replace(/\b[a-z]/g,s=>s.toUpperCase());
       if(n>=0 && name)buckets[n].set(id||name,name);
     }
+ for(const name of ['Prateek','Nisarg']){
+   if(![...buckets[0].values()].some(v=>v.split(/\s+/)[0].toLowerCase()===name.toLowerCase()))buckets[0].set('matchday:'+name,name);
+ }
  return buckets.map((m,i)=>[...new Set([...m.values(),...(i===5?["Hrushikesh Zade"]:[])])].sort());
 }
