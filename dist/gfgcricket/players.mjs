@@ -1,5 +1,18 @@
 import {config} from './rules.mjs';
-import {ended,permitted,events,overs} from './engine.mjs';
+import {ended,permitted,events,overs,complete,winner,teams} from './engine.mjs';
+export function awardOptions(m){
+ if(!m?.actions||!m.sides||!complete(m)||m.noResult||m.forfeit!=null)return [];
+ const first=replay(m.actions[0]),second=replay(m.actions[1],first.r+1),win=winner(m);
+ return m.pair.flatMap(t=>m.sides[t].map((name,k)=>{
+ const [bat,field]=t===m.bat?[first,second]:[second,first],b=bat.bats[k],f=field.bowls[k];
+ const plays=field.balls.filter(a=>a.how&&a.fielder===k&&['Caught','Caught & bowled','Stumped','Run out'].includes(a.how)).length;
+ const figures=[];
+ if(bat.used.includes(k))figures.push(b.r+(b.how?'':'*')+' ('+b.b+' balls)');
+ if(field.balls.some(a=>a.p===k))figures.push(f.w+'/'+f.r+' in '+overs(f.b)+' ov');
+ if(plays)figures.push(plays+' fielding dismissal'+(plays===1?'':'s'));
+ return {id:t+'-'+k,name,team:teams[t],figures:figures.join(' · '),points:b.r+12*f.w+4*plays,won:t===win};
+ })).sort((a,b)=>Number(b.won)-Number(a.won)||b.points-a.points);
+}
 export const methods=['Bowled','Caught','Caught & bowled','LBW','Stumped','Run out','Hit wicket'];
 export const positions=['Wicketkeeper','Slip','Point','Cover','Mid-off','Mid-on','Midwicket','Square leg','Fine leg','Third man','Long-on','Long-off','Deep cover','Deep midwicket','Deep square leg','Other'];
 const chk=(v,msg)=>{if(!v)throw Error(msg)};

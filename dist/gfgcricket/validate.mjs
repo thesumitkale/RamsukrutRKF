@@ -1,5 +1,5 @@
 import {pairing,permitted,events,ended,total,complete} from './engine.mjs';
-import {sync} from './players.mjs';
+import {sync,awardOptions} from './players.mjs';
 export function validate(d){
  if(d?.version!==1||!Array.isArray(d.matches)||d.matches.length!==9||!d.playoffs||typeof d.playoffs!=='object')throw Error();
  for(const [k,v] of Object.entries(d.playoffs))if(!/^[0-5](-[0-5]){1,2}$/.test(k)||!Array.isArray(v)||v.length!==new Set(v).size||v.slice().sort().join('-')!==k)throw Error();
@@ -13,5 +13,5 @@ export function validate(d){
  for(const entry of log){if(!Array.isArray(entry)||entry.length!==3)throw Error();const [e,n,x]=entry;
  if(!Object.hasOwn(events,e)||!permitted(sofar,n)||!Number.isInteger(x)||x<0||x>6||(!['Wd','Nb'].includes(e)&&x!==0)||ended(total(sofar),j?total(m.logs[0]).r+1:null))throw Error();sofar.push(entry)}
  });if(m.super!=null&&(!p.includes(m.super)||i<6||!complete(m)||total(m.logs[0]).r!==total(m.logs[1]).r))throw Error();
- });return d
+ });for(const m of d.matches)if(m?.potm!=null&&!awardOptions(m).some(a=>a.id===m.potm))throw Error('Invalid award selection');return d
 }

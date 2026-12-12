@@ -1,7 +1,14 @@
 import {teams,fixtures,events,blank,overs,total,ended,complete,winner,pairing,permitted,groups,ranks} from './engine.mjs';
 import {config} from './rules.mjs';
 import {setup,panel,doAction} from './matchdesk.mjs';
-import {sync} from './players.mjs';
+import {sync,awardOptions} from './players.mjs';
+const safe=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function awards(){
+ return '<section id="awards"><h2>Player of the Match</h2><p>Suggestions use the winning team’s runs + 12 per wicket + 4 per fielding dismissal. Choose either side and confirm to publish the official award.</p>'+data.matches.map((m,i)=>{
+ const opts=awardOptions(m);if(!opts.length)return '';
+ return '<fieldset><legend>M'+(i+1)+' · '+m.pair.map(t=>teams[t]).join(' vs ')+'</legend><label>'+(m.potm?'Confirmed':'Provisional')+'<select style="width:100%" id="award'+i+'">'+opts.map(a=>'<option value="'+a.id+'" '+(m.potm===a.id?'selected':'')+'>'+safe(a.name+' · '+a.team+' · '+a.figures)+'</option>').join('')+'</select></label>'+btn('award:'+i,m.potm?'Update award':'Confirm award')+'</fieldset>';
+ }).join('')+'</section>';
+}
 const key='rkf-cricket-dec12-v1',$=s=>document.querySelector(s),say=t=>$('#msg').textContent=t;
 let data=blank(),slot=0,bowler=0;
 const ids=Array.from({length:8},(_,i)=>i+1),label=i=>config.matchTimes[i]+' IST · '+(i<6?'Group '+(i%2?'B':'A'):i===8?'Final':'Semi-final '+(i-5));
@@ -64,14 +71,19 @@ function matchPanel(){
 function standings(g){const rows=ranks(data,g);let html='<section><h3>Group '+('AB'[g])+'</h3><table><thead><tr><th>Team</th><th>P</th><th>W</th><th>Pts</th><th>NRR</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+teams[r.id]+'</td><td>'+r.p+'</td><td>'+r.w+'</td><td>'+r.pts+'</td><td>'+(r.nrr==null?'—':(r.nrr>=0?'+':'')+r.nrr.toFixed(3))+'</td></tr>').join('')+'</tbody></table>';
  if(rows.every(r=>r.p===2))for(const b of groups(data,g).filter(b=>b.pending)){const list=b.rows.map(r=>r.id),k=list.slice().sort().join('-');html+='<p>Still level. Record the order confirmed by the umpire (first to last):</p>'+list.map((_,i)=>'<label>Place '+(i+1)+' <select data-rank="'+k+'">'+list.map(n=>'<option value="'+n+'">'+teams[n]+'</option>').join('')+'</select></label>').join(' ')+btn('rank:'+k,'Save umpire’s ruling')}
  return html+'</section>'}
-function render(){const p=pairing(data,slot);$('#app').innerHTML='<section><h3>Match control</h3><label>Fixture <select id="slot">'+data.matches.map((m,i)=>{const pp=pairing(data,i);return '<option value="'+i+'" '+(i===slot?'selected':'')+'>'+String(i+1).padStart(2,'0')+' · '+label(i)+(pp?' · '+pp.map(n=>teams[n]).join(' vs '):'')+'</option>'}).join('')+'</select></label>'+matchPanel()+'</section><h2>Group standings</h2><div class="grid">'+standings(0)+standings(1)+'</div><p class="muted">Completed group matches only. Points → head-to-head → net run rate → playoff if still level. No result: 1 point each. No-results and walkovers do not count for NRR. All-out innings count as 42 balls for NRR. A dash means no rate yet.</p>'}
+function render(){const p=pairing(data,slot);$('#app').innerHTML='<section><a href="#awards">Player of the Match</a><h3>Match control</h3><label>Fixture <select id="slot">'+data.matches.map((m,i)=>{const pp=pairing(data,i);return '<option value="'+i+'" '+(i===slot?'selected':'')+'>'+String(i+1).padStart(2,'0')+' · '+label(i)+(pp?' · '+pp.map(n=>teams[n]).join(' vs '):'')+'</option>'}).join('')+'</select></label>'+matchPanel()+'</section>'+awards()+'<h2>Group standings</h2><div class="grid">'+standings(0)+standings(1)+'</div><p class="muted">Completed group matches only. Points → head-to-head → net run rate → playoff if still level. No result: 1 point each. No-results and walkovers do not count for NRR. All-out innings count as 42 balls for NRR. A dash means no rate yet.</p>'}
 function locked(){return slot<6?data.matches.slice(6).some(Boolean):slot<8&&!!data.matches[8]}
 $('#app').onchange=e=>{if(e.target.id==='slot'){slot=+e.target.value;bowler=0;render()}if(e.target.id==='bowler')bowler=+e.target.value};
 $('#app').onclick=e=>{const el=e.target.closest('[data-act]');if(!el)return;const [a,v]=el.dataset.act.split(':'),m=data.matches[slot],p=pairing(data,slot);
  if(!ready||busy||pending)return;
+ if(a==='award'){
+ const match=data.matches[+v],pick=awardOptions(match).find(a=>a.id===$('#award'+v).value);
+ if(pick&&confirm('Publish '+pick.name+' as Player of the Match for M'+(+v+1)+'?')){match.potm=pick.id;save()}
+ return;
+ }
  if(a==='rank'){const order=[...document.querySelectorAll('[data-rank="'+v+'"]')].map(e=>+e.value);if(new Set(order).size!==order.length)return say('Choose each team exactly once.');data.playoffs[v]=order;return save()}
  if(locked())return say('Later knockout matches have started. Earlier results are locked.');
- if(a==='pro'){try{data.matches[slot]=doAction(v,m,p,slot);if(slot<6&&v==='undo')data.playoffs={};save()}catch(err){say(err.message);document.querySelector('#msg')?.scrollIntoView({block:'nearest'})}return}
+ if(a==='pro'){try{data.matches[slot]=doAction(v,m,p,slot);if(v==='undo'&&data.matches[slot])delete data.matches[slot].potm;if(slot<6&&v==='undo')data.playoffs={};save()}catch(err){say(err.message);document.querySelector('#msg')?.scrollIntoView({block:'nearest'})}return}
  if(a==='start'&&p&&!m)data.matches[slot]={pair:p,bat:+v,logs:[[],[]]};
  else if(!m)return;
  else if(a==='ball'&&!complete(m)){const j=ended(total(m.logs[0]))?1:0;if(!permitted(m.logs[j],bowler))return say('Choose an eligible bowler first.');

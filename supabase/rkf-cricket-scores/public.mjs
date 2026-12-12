@@ -1,5 +1,5 @@
 import {config} from './rules.mjs';
-import {replay} from './players.mjs';
+import {replay,awardOptions} from './players.mjs';
 function card(m,j,bat){
  const x=replay(m.actions[j],j?total(m.logs[0]).r+1:null);
  const bb=m.sides[bat],ff=m.sides[m.pair.find(id=>id!==bat)];
@@ -28,6 +28,8 @@ export function spectator(row){
  if(j)inn.target=total(m.logs[0]).r+1;
  o.innings.push(inn);
  }
+ const choices=awardOptions(m),pick=choices.find(a=>a.id===m.potm)??choices[0];
+ if(pick)o.potm={name:pick.name,team:pick.team,figures:pick.figures,confirmed:pick.id===m.potm};
  return o;
  });
  return {rules:config,revision:row.revision,at:row.updated_at,matches,standings:[0,1].map(g=>ranks(state,g).map(r=>({team:teams[r.id],played:r.p,won:r.w,points:r.pts,nrr:r.nrr})))};

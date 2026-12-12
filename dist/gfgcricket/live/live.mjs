@@ -22,6 +22,10 @@ async function update(){if(busy)return;busy=true;try{
  const r=await fetch('https://agsnioiywaowamemocck.supabase.co/functions/v1/rkf-cricket-scores?view=public',{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error();const d=await r.json();
  $('#status').textContent=(d.matches.every(m=>m.status==='Upcoming')?'Play has not started. ':'')+'Auto-refreshes every 10 seconds · Checked '+new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'})+' IST';
  const stamp=d.revision+':'+d.rules.version;if(stamp===last)return;last=stamp;
+ const picks=d.matches.filter(m=>m.potm);
+ $('#picks').innerHTML=picks.map(m=>'<article><small>M'+m.number+' · '+esc(m.stage)+' · '+(m.potm.confirmed?'Confirmed':'Provisional')+'</small><h3>'+esc(m.potm.name)+'</h3><b>'+esc(m.potm.team)+'</b><p>'+esc(m.potm.figures)+'</p><small>'+m.teams.map(esc).join(' vs ')+'</small></article>').join('')||'<p>Waiting for completed scorecards.</p>';
+ if(location.hash==='#awards'&&!$('#picks').dataset.loaded)requestAnimationFrame(()=>$('#awards').scrollIntoView());
+ $('#picks').dataset.loaded='1';
  $('#timing').textContent=d.rules.scheduleNote||'';
  document.querySelectorAll('#matches details').forEach(el=>openState.set(el.dataset.key,el.open));
  $('#matches').innerHTML=d.matches.map(m=>'<article class="'+(m.status==='Live'?'live ':'')+(m.innings.length?'played':'')+'"><small>M'+m.number+' · '+esc(m.stage)+' · '+esc(m.time)+' IST · '+esc(m.status)+'</small><h3>'+m.teams.map(esc).join(' vs ')+'</h3>'+m.innings.map((i,j)=>scorecard(i,m,j)).join('')+(m.result?'<p>'+esc(m.result)+'</p>':'')+'</article>').join('');
