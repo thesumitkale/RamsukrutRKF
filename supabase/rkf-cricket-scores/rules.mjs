@@ -1,9 +1,9 @@
 // Canonical tournament settings and captain-facing copy. Build generates web/PDF copies.
-export const config={version:'2026-12-11.2',players:8,overs:7,ballsPerOver:6,maxRepeatBowlers:2,maxBouncers:1,outsideLimit:2,
+export const config={version:'2026-12-12.1',players:8,overs:7,ballsPerOver:6,maxRepeatBowlers:2,maxBouncers:1,outsideLimit:2,
  teams:['Vervotech Challengers','Dhiti Dhurandars','Zentrum Spartans','Zeal Strikers','VantisCorp Baazigars','Zentrum Titans'],
  groups:[[5,4,1],[3,0,2]],fixtures:[[5,4],[3,0],[4,1],[0,2],[5,1],[3,2]],
- matchTimes:['9:00 AM','9:50 AM','10:40 AM','11:30 AM','12:20 PM','1:10 PM','2:30 PM','3:20 PM','4:30 PM'],
- scheduleNote:'All times IST. Lunch and standings check: 2:00 to 2:30 PM. Finalists’ break: 4:10 to 4:30 PM. Starts after the opener may shift if play runs long.',
+ matchTimes:['9:00 AM','9:50 AM','10:40 AM','11:30 AM','12:20 PM','1:10 PM','3:30 PM','4:20 PM','5:30 PM'],
+ scheduleNote:'Semi-finals start at 3:30 PM IST. Semi-final 2 is planned for 4:20 PM and the final for 5:30 PM, with a 20-minute break for finalists. Later starts may shift if play runs long.',
  sections:[
  ['Match format',[
  ['Playing eight','Name 8 registered players per match, including the on-field captain, from a squad of up to 12 plus the captain.'],
