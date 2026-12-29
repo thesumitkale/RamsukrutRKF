@@ -8,11 +8,22 @@ const alt = 'Games for Good by Ramsukrut Kalyan Foundation: Rally for Health on 
 
 const pages = [
   {
+    file: 'dist/rojgarmelava/index.html',
+    url: 'https://ramsukrut.com/rojgarmelava',
+    title: 'Rojgar Melava 2026 | Ramsukrut Kalyan Foundation',
+    ogTitle: 'The companies came to the village: Rojgar Melava 2026',
+    desc: '23 companies came to Dawadi on 29 September 2026. 1,800+ candidates were interviewed and 150+ young people were selected the same day.',
+    img: 'https://ramsukrut.com/og-rojgarmelava-2026.jpg',
+    alt: 'Young job seekers in the hall at the Ramsukrut job fair, Dawadi',
+  },
+  {
     file: 'dist/gamesforgood/index.html',
     url: 'https://ramsukrut.com/gamesforgood',
     title: 'Games for Good 2026 | Ramsukrut Kalyan Foundation',
-    ogTitle: 'Games for Good: company sport for rural health and education',
-    desc: 'Box cricket, Sat 12 Dec at Sportszy Arena. Team reporting: 8:00 AM IST. First match: 9:00 AM IST. Hosts: Sanjay and Srushti. Commentators: Yogesh and Ganesh. Official scoring: Ramsukrut Desk.',
+    ogTitle: 'Games for Good 2026: the champions, scores and photos',
+    desc: 'Six companies, two days, two sports, for rural health and education. See the badminton and box cricket champions, results, photos and videos.',
+    img: 'https://ramsukrut.com/og-gfg-2026.jpg',
+    alt: 'Players lift the Games for Good 2026 trophy',
   },
   {
     file: 'dist/gfgteams/index.html',
@@ -51,13 +62,13 @@ for (const p of pages) {
   set(/(<meta property="og:title" content=")[^"]*(")/, esc(p.ogTitle))
   set(/(<meta property="og:description" content=")[^"]*(")/, esc(p.desc))
   set(/(<meta property="og:url" content=")[^"]*(")/, p.url)
-  set(/(<meta property="og:image" content=")[^"]*(")/, img)
-  set(/(<meta property="og:image:secure_url" content=")[^"]*(")/, img)
-  set(/(<meta property="og:image:alt" content=")[^"]*(")/, esc(alt))
+  set(/(<meta property="og:image" content=")[^"]*(")/, p.img || img)
+  set(/(<meta property="og:image:secure_url" content=")[^"]*(")/, p.img || img)
+  set(/(<meta property="og:image:alt" content=")[^"]*(")/, esc(p.alt || alt))
   set(/(<meta name="twitter:title" content=")[^"]*(")/, esc(p.ogTitle))
   set(/(<meta name="twitter:description" content=")[^"]*(")/, esc(p.desc))
-  set(/(<meta name="twitter:image" content=")[^"]*(")/, img)
-  set(/(<meta name="twitter:image:alt" content=")[^"]*(")/, esc(alt))
+  set(/(<meta name="twitter:image" content=")[^"]*(")/, p.img || img)
+  set(/(<meta name="twitter:image:alt" content=")[^"]*(")/, esc(p.alt || alt))
   writeFileSync(p.file, html)
   console.log('gfg-meta: link preview tags written to ' + p.file)
 }
