@@ -147,12 +147,6 @@ h2 .text-orange,.display .text-orange{background:url("data:image/svg+xml,%3Csvg 
 
 /* ---- Event showcase (Rojgar Melava, Games for Good) ---- */
 .event-panel { min-height: 100svh; }
-.hall-photo { height: 70%; object-position: 40% 30%; }
-.hall-shade { background: linear-gradient(0deg, #231505 0%, #231505 31%, rgba(35,21,5,0) 60%), linear-gradient(180deg, rgba(35,21,5,.62) 0%, rgba(35,21,5,0) 20%); }
-@media (min-width: 768px) {
-  .hall-photo { height: 100%; object-position: 50% 40%; }
-  .hall-shade { background: linear-gradient(0deg, #231505 0%, #231505 16%, rgba(35,21,5,.82) 34%, rgba(35,21,5,0) 62%), linear-gradient(180deg, rgba(35,21,5,.6) 0%, rgba(35,21,5,0) 20%); }
-}
 /* second panel slides over the first, only where both fit the screen */
 @media (min-width: 1024px) and (min-height: 700px) {
   .event-panel { position: sticky; top: 0; height: 100vh; }
@@ -168,37 +162,64 @@ html[lang=mr] .display { line-height: 1.22 !important; letter-spacing: 0; }
 
 /* Poppins for every word in the event sections, English and Marathi */
 .event-font, .event-font :where(p, a, button, span, li, dt, dd, summary, figcaption, h1, h2, h3) { font-family: Poppins, Mukta, system-ui, sans-serif; }
-/* Games for Good page: title on the dark side, trophy photo kept clear of the menu and of text */
-.gfg-hero { display: grid; grid-template-rows: auto auto; min-height: 100svh; padding-top: 72px; }
-.gfg-hero-pic { display: block; height: 60svh; min-height: 360px; overflow: hidden; }
+/* no yellow lines under headings on the two event pages */
+.event-font h1.display .text-orange, .event-font h2 .text-orange { background: none; padding-bottom: 0; }
+/* "Games for Good" set like the event logo */
+.event-font .gfg-mark, .event-font .gfg-mark span { font-family: Khand, Poppins, sans-serif; }
+.gfg-mark { display: inline-grid; justify-items: end; line-height: .86; }
+.gfg-mark-name { font-weight: 700; color: #41571E; white-space: nowrap; }
+.gfg-mark-year { font-size: .5em; font-weight: 700; color: #1A1A1A; line-height: .9; }
+.gfg-mark-light .gfg-mark-name, .gfg-mark-light .gfg-mark-year { color: #fff; }
+
+/* photos melt into the panel colour: no hard edges. Phones fade downwards, large screens fade sideways */
+.fade-left, .fade-right { -webkit-mask-image: linear-gradient(180deg, #000 58%, rgba(0,0,0,.55) 80%, transparent 100%); mask-image: linear-gradient(180deg, #000 58%, rgba(0,0,0,.55) 80%, transparent 100%); }
+@media (min-width: 1024px) {
+  .fade-right { -webkit-mask-image: linear-gradient(90deg, transparent 5%, rgba(0,0,0,.12) 16%, rgba(0,0,0,.55) 30%, #000 48%); mask-image: linear-gradient(90deg, transparent 5%, rgba(0,0,0,.12) 16%, rgba(0,0,0,.55) 30%, #000 48%); }
+  .fade-left { -webkit-mask-image: linear-gradient(270deg, transparent 6%, rgba(0,0,0,.14) 14%, rgba(0,0,0,.6) 23%, #000 34%); mask-image: linear-gradient(270deg, transparent 6%, rgba(0,0,0,.14) 14%, rgba(0,0,0,.6) 23%, #000 34%); }
+}
+
+/* light Games for Good page: the photo melts through a soft green into the cream page */
+.gfg-hero { background: linear-gradient(180deg, #C9D3AF 0, #C9D3AF 46svh, #FBF7EE 62svh); }
+@media (min-width: 1024px) {
+  .gfg-hero { background: linear-gradient(90deg, #A9B886 0, #A9B886 44%, #DCE2C6 56%, #FBF7EE 70%); }
+  .gfg-hero::after { content: ''; position: absolute; inset: auto 0 0; height: 24%; background: linear-gradient(0deg, #FBF7EE 4%, rgba(251,247,238,.6) 40%, rgba(251,247,238,0)); pointer-events: none; }
+}
+
+/* Games for Good page */
+.gfg-hero { min-height: 100svh; padding-top: 80px; }
+.gfg-hero-pic { display: block; height: 56svh; min-height: 340px; overflow: hidden; }
 .gfg-hero-pic img { object-position: 50% 0; }
-.gfg-hero-copy { padding: 2rem 1.25rem 3rem; }
-.gfg-hero-title { font-size: clamp(3.3rem, 5.4vw, 4.7rem); line-height: 1; letter-spacing: -.035em; }
+.gfg-hero-copy { padding: .5rem 1.25rem 3rem; }
+.gfg-hero-title { font-size: clamp(3rem, 15vw, 6.5rem); }
 @media (min-width: 640px) { .gfg-hero-copy { padding-inline: 2rem; } }
 @media (min-width: 1024px) {
-  .gfg-hero { grid-template: minmax(0, 1fr) / 42fr 58fr; height: max(560px, 100svh); padding-top: 80px; }
-  .gfg-hero-pic { order: 2; height: 100%; min-height: 0; }
-  .gfg-hero-pic img { object-position: 72% 0; }
-  .gfg-hero-copy { align-self: center; padding: 0 2rem 40px max(2rem, calc((100vw - 1220px) / 2 + 2rem)); }
+  .gfg-hero { display: flex; align-items: center; justify-content: flex-end; height: max(560px, 100svh); }
+  .gfg-hero-pic img { object-position: 62% 0; }
+  .gfg-hero-pic { position: absolute; left: 0; top: 80px; bottom: 0; width: 66%; height: auto; min-height: 0; }
+  .gfg-hero-copy { position: relative; width: 42%; padding: 0 2rem 40px 0; }
+  .gfg-hero-title { font-size: clamp(3.9rem, 6.3vw, 7.6rem); }
 }
-@media (min-width: 2000px) { .gfg-hero { grid-template-columns: 1fr 1fr; } }
-/* homepage event panels: copy on one side, one photo bleeding off the other */
-.home-split { display: grid; grid-template-rows: auto 1fr; overflow: hidden; }
-.home-photo { height: 58svh; min-height: 340px; }
-.home-copy { padding: 2.75rem 1.25rem 3.5rem; }
+/* homepage event panels: copy on one side, one photo melting in from the other */
+.home-split { position: relative; overflow: hidden; }
+.home-photo { height: 58svh; min-height: 340px; overflow: hidden; }
+.home-img { object-position: var(--pos); }
+@media (min-width: 1024px) { .home-img { object-position: var(--pos-lg); } }
+.home-copy { padding: 1rem 1.25rem 3.5rem; }
 .event-num { font-size: clamp(7rem, 15vw, 13.4rem); line-height: .84; letter-spacing: -.055em; margin-left: -.04em; }
 .event-sub { font-size: clamp(1.9rem, 3.1vw, 2.9rem); line-height: 1.12; letter-spacing: -.02em; }
 .wall-title { font-size: clamp(3.2rem, 5.6vw, 6.6rem); line-height: 1; letter-spacing: -.035em; }
 @media (min-width: 640px) { .home-copy { padding-inline: 2rem; } }
 @media (min-width: 1024px) {
-  .home-split { grid-template-rows: minmax(0, 1fr); }
-  .home-split-r { grid-template-columns: 44fr 56fr; } .home-split-l { grid-template-columns: 56fr 44fr; }
-  .home-photo { height: calc(100% - 68px); min-height: 0; margin-top: 68px; }
-  .home-copy { align-self: center; padding-block: 92px 28px; }
-  .home-split-r .home-copy { padding-left: max(2rem, calc((100vw - 1220px) / 2 + 2rem)); padding-right: 2rem; }
-  .home-split-l .home-copy { padding-left: clamp(2.5rem, 4.5vw, 5rem); padding-right: 2rem; }
+  .home-split { display: flex; align-items: center; }
+  .home-photo { position: absolute; top: 68px; bottom: 0; width: 66%; height: auto; min-height: 0; }
+  .home-split-r .home-photo { right: 0; top: 0; }
+  /* sits below the menu so the trophy stays whole; its top edge melts into the dark green */
+  .home-split-l .home-photo { left: 0; -webkit-mask-image: linear-gradient(270deg, transparent 6%, rgba(0,0,0,.14) 14%, rgba(0,0,0,.6) 23%, #000 34%), linear-gradient(180deg, transparent 0, #000 5%); mask-image: linear-gradient(270deg, transparent 6%, rgba(0,0,0,.14) 14%, rgba(0,0,0,.6) 23%, #000 34%), linear-gradient(180deg, transparent 0, #000 5%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+  .home-copy { position: relative; padding-block: 92px 28px; }
+  .home-split-r .home-copy { width: 46%; padding-left: max(2rem, calc((100vw - 1220px) / 2 + 2rem)); padding-right: 0; }
+  .home-split-l .home-copy { width: 42%; margin-left: 58%; padding-inline: 1rem 2rem; }
 }
-@media (min-width: 2000px) { .home-split-r { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 2000px) { .home-split-r .home-copy { width: 52%; } }
 html[lang=mr] .event-sub { line-height: 1.3; letter-spacing: -.01em; }
 html[lang=mr] .wall-title { font-size: clamp(2.5rem, 4.25vw, 5rem); line-height: 1.28; letter-spacing: -.01em; }
 /* laptops with a short window: keep each panel inside one screen */

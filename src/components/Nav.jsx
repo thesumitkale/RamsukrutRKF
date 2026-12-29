@@ -20,7 +20,9 @@ export default function Nav() {
   useEffect(() => { setOpen(false) }, [pathname])
   useEffect(() => { document.body.style.overflow = open ? 'hidden' : '' }, [open])
 
-  const glass = !scrolled && !open
+  /* The Games for Good page opens on a light background, so its menu starts dark on light. */
+  const onLight = pathname === '/games-for-good' || (pathname === '/' && typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === '/gamesforgood')
+  const glass = !scrolled && !open && !onLight
 
   const links = [
     ['/', t.nav.home], ['/about', t.nav.about], ['/work', t.nav.work],

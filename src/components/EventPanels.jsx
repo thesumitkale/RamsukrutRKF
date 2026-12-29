@@ -5,15 +5,16 @@ import PressGrid from './PressGrid.jsx'
 import { PostCard } from './EventMedia.jsx'
 import { Insta, Yt } from './SocialLinks.jsx'
 import { Arrow } from './Icons.jsx'
+import GfgMark from './GfgMark.jsx'
 import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 
 /* Two full-screen panels directly under the homepage hero, one strong photo each.
    On large screens the second slides over the first; on phones they follow each other. */
-function Photo({ name, alt, pos, side }) {
+function Photo({ name, alt, pos, posLg, side }) {
   return (
-    <div className={`home-photo overflow-hidden ${side === 'left' ? 'lg:order-first' : 'lg:order-last'}`}>
-      <motion.img src={`/img/events/${name}.webp`} alt={alt} loading="lazy" style={{ objectPosition: pos }} className="h-full w-full object-cover"
+    <div className={`home-photo fade-${side}`}>
+      <motion.img src={`/img/events/${name}.webp`} alt={alt} loading="lazy" style={{ '--pos': pos, '--pos-lg': posLg || pos }} className="home-img h-full w-full object-cover"
         initial={{ scale: 1.08 }} whileInView={{ scale: 1 }} viewport={{ once: true, amount: .15 }} transition={{ duration: 1.5, ease: [0.22, 1, 0.36, 1] }} />
     </div>
   )
@@ -24,7 +25,7 @@ export default function EventPanels() {
   const { melava: m, gfg: g } = events[lang].home
   return (
     <div className="event-panels event-font">
-      <section className="event-panel home-split home-split-r bg-orange text-[#231505]">
+      <section className="event-panel home-split home-split-r bg-[linear-gradient(115deg,#FC7F26_0%,#F7660F_48%,#DE5106_100%)] text-ink">
         <Photo name="rm-home" alt={m.alt} pos="88% 20%" side="right" />
         <div className="home-copy">
           <p className="text-[1.05rem] font-semibold">{m.meta}</p>
@@ -33,17 +34,17 @@ export default function EventPanels() {
             <span className="event-sub mt-6 block max-w-[17ch] font-bold">{m.title}</span>
           </h2>
           <p className="mt-5 max-w-[44ch] text-[1.08rem] font-medium leading-relaxed">{m.body}</p>
-          <a href="/rojgarmelava" className="btn mt-8 bg-[#231505] text-white hover:bg-white hover:text-[#231505]">{m.btn} <Arrow size={18} /></a>
+          <a href="/rojgarmelava" className="btn mt-8 bg-ink text-white hover:bg-white hover:text-ink">{m.btn} <Arrow size={18} /></a>
         </div>
       </section>
 
-      <section className="event-panel home-split home-split-l bg-[#231505] text-white">
-        <Photo name="gg-home" alt={g.alt} pos="56% 0%" side="left" />
+      <section className="event-panel home-split home-split-l bg-[linear-gradient(115deg,#07211F_0%,#0B3A38_55%,#125B56_100%)] text-white">
+        <Photo name="gg-home" alt={g.alt} pos="50% 0%" posLg="62% 0%" side="left" />
         <div className="home-copy">
-          <p className="text-[1.05rem] font-semibold">{g.meta}</p>
+          <p><GfgMark light className="text-[2.1rem] sm:text-[2.5rem]" /></p>
           <h2 className="wall-title mt-3 font-extrabold">{g.title.map((t) => <span key={t} className="block">{t}</span>)}</h2>
           <p className="mt-6 max-w-[44ch] text-[1.08rem] font-medium leading-relaxed">{g.body}</p>
-          <a href="/gamesforgood" className="btn mt-8 bg-orange text-[#231505] hover:bg-white">{g.btn} <Arrow size={18} /></a>
+          <a href="/gamesforgood" className="btn mt-8 bg-orange text-ink hover:bg-white">{g.btn} <Arrow size={18} /></a>
         </div>
       </section>
     </div>
