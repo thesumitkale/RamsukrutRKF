@@ -8,7 +8,12 @@ const DICTS = { en, mr }
 /* Some browsers (private mode, embedded frames, strict cookie settings) throw
    on localStorage instead of returning null. The language choice is a nicety,
    never a reason for the whole site to fail to render. */
+/* ?lang=mr or ?lang=en in a shared link opens that language directly. */
 const readLang = () => {
+  try {
+    const q = new URLSearchParams(window.location.search).get('lang')
+    if (q === 'mr' || q === 'en') return q
+  } catch { /* ignore */ }
   try { return localStorage.getItem('rkf-lang') || 'en' } catch { return 'en' }
 }
 const writeLang = (v) => {
