@@ -1,15 +1,21 @@
 import { Link } from 'react-router-dom'
 import { useLang } from '../i18n.jsx'
+import SocialLinks from './SocialLinks.jsx'
+import { events, SOCIAL } from '../content/events.js'
 import { MapPin, Phone, Mail, Clock } from './Icons.jsx'
 
 export default function Footer() {
-  const { t } = useLang()
+  const { t, lang } = useLang()
+  const ui = events[lang].ui
   const f = t.footer
   return (
-    <footer className="bg-forest text-paper/90">
+    <footer className="event-font bg-forest text-paper/90">
       <div className="container-x grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.4fr] md:py-20">
         <div>
           <img src="/img/logo-light.png" alt="Ramsukrut Kalyan Foundation" loading="lazy" decoding="async" className="mb-6 h-12 w-auto" />
+          <p className="mb-4 text-[1rem] text-paper/90">{ui.social}</p>
+          <SocialLinks dark />
+          <a href={SOCIAL.website} className="mt-6 inline-block text-[1rem] font-semibold text-paper underline-offset-4 hover:underline">www.ramsukrut.com</a>
         </div>
         <div>
           <h4 className="mb-5 font-sans text-[.74rem] font-semibold uppercase tracking-[.16em] text-paper/45">{f.links}</h4>
@@ -17,6 +23,8 @@ export default function Footer() {
             {[['/about', t.nav.about], ['/work', t.nav.work], ['/impact', t.nav.impact], ['/media', t.nav.media]].map(([to, l]) => (
               <Link key={to} to={to} className="w-fit text-paper/90 transition-colors hover:text-clay-soft">{l}</Link>
             ))}
+            <a href="/rojgarmelava" className="w-fit text-paper/90 transition-colors hover:text-clay-soft">{ui.nav}</a>
+            <a href="/gamesforgood" className="w-fit text-paper/90 transition-colors hover:text-clay-soft">{ui.gfg}</a>
           </div>
         </div>
         <div>
