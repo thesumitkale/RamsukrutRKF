@@ -6,6 +6,7 @@ import Counter from '../components/Counter.jsx'
 import Reel from '../components/Reel.jsx'
 import YellowCorner from '../components/YellowCorner.jsx'
 import ScrollCue from '../components/ScrollCue.jsx'
+import EventPanels, { HomeFeed } from '../components/EventPanels.jsx'
 import CtaBanner from '../components/CtaBanner.jsx'
 import { Ico } from '../components/iconMap.jsx'
 import { Arrow } from '../components/Icons.jsx'
@@ -40,8 +41,11 @@ export default function Home() {
         <div className="hidden sm:block"><ScrollCue delay={1.4} /></div>
       </section>
 
+      {/* ===================== ROJGAR MELAVA + GAMES FOR GOOD ===================== */}
+      <EventPanels />
+
       {/* ===================== IMPACT STAT BAND ===================== */}
-      <section className="bg-paper pb-16 pt-14 md:pb-20 md:pt-16">
+      <section className="relative bg-paper pb-16 pt-14 md:pb-20 md:pt-16">
         <div className="container-x">
           <Reveal className="mb-10 text-center"><span className="tfi-label text-[1.5rem] sm:text-[1.9rem]">{h.impactTitle}</span></Reveal>
           <div className="grid grid-cols-1 gap-10 sm:grid-cols-3">
@@ -147,6 +151,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* ===================== NEWS + LATEST POSTS ===================== */}
+      <HomeFeed />
 
       {/* ===================== GET INVOLVED ===================== */}
       <section className="bg-paper py-20 md:py-28">
