@@ -3,7 +3,7 @@ import Reveal from './Reveal.jsx'
 
 /* Press clippings: framed newspaper images with a coloured top tag (paper + date).
    Click to open a full-size lightbox so the article stays readable. */
-export default function PressGrid({ items }) {
+export default function PressGrid({ items, label = 'Read clipping' }) {
   const [open, setOpen] = useState(null)
   return (
     <>
@@ -22,7 +22,7 @@ export default function PressGrid({ items }) {
               </div>
               <div className="px-5 py-3.5">
                 <span className="inline-flex items-center gap-2 font-sans text-[.8rem] font-bold uppercase tracking-wide text-orange-deep">
-                  Read clipping
+                  {label}
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
                 </span>
               </div>
