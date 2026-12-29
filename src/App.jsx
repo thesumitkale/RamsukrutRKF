@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy as reactLazy, Suspense } from 'react'
 import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { LangProvider } from './i18n.jsx'
@@ -8,6 +8,17 @@ import WaFloat from './components/WaFloat.jsx'
 import ScrollTop from './components/ScrollTop.jsx'
 import ScrollProgress from './components/ScrollProgress.jsx'
 import Home from './pages/Home.jsx'
+
+/* After an update, a tab that was already open asks for page files that no longer exist,
+   and the page would stay blank. Reload once to pick up the new version. */
+const lazy = (load) => reactLazy(() => load().catch((err) => {
+  let last = 0
+  try { last = Number(sessionStorage.getItem('rkf-reload')) || 0 } catch { /* storage blocked */ }
+  if (Date.now() - last < 15000) throw err
+  try { sessionStorage.setItem('rkf-reload', String(Date.now())) } catch { throw err }
+  window.location.reload()
+  return new Promise(() => {})
+}))
 
 const About = lazy(() => import('./pages/About.jsx'))
 const Work = lazy(() => import('./pages/Work.jsx'))
