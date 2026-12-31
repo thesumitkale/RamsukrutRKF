@@ -3,8 +3,8 @@ import ScrollCue from './ScrollCue.jsx'
 
 /* Full-screen page hero: the photograph fills the first viewport, kept clearly
    visible under a light gradient; only the page tagline sits on it.
-   Optional: imgM (a tall crop for phones; the title then sits at the bottom, clear of the stage), sub (a line under the title). */
-export default function PageHero({ title, img, imgM, sub }) {
+   Optional: imgM (a tall crop for phones; the title then sits at the bottom, clear of the stage), sub (a line under the title), pos (which part of the photo stays in view). */
+export default function PageHero({ title, img, imgM, sub, pos = '50% 40%' }) {
   return (
     <section className={`relative flex min-h-[100svh] overflow-hidden bg-teal-ink ${imgM ? 'items-end pb-12 sm:pb-20' : 'items-center'}`}>
       <motion.div
@@ -13,7 +13,7 @@ export default function PageHero({ title, img, imgM, sub }) {
         {imgM && (
           <picture>
             <source media="(max-width: 767px)" srcSet={imgM} />
-            <img src={img} alt="" fetchpriority="high" className="h-full w-full object-cover object-[50%_40%]" />
+            <img src={img} alt="" fetchpriority="high" style={{ objectPosition: pos }} className="h-full w-full object-cover" />
           </picture>
         )}
       </motion.div>

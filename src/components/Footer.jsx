@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useLang } from '../i18n.jsx'
 import SocialLinks from './SocialLinks.jsx'
 import { events, SOCIAL } from '../content/events.js'
+import { ACT_TEXT } from '../content/activities.js'
 import { MapPin, Phone, Mail, Clock } from './Icons.jsx'
 
 export default function Footer() {
@@ -23,8 +24,7 @@ export default function Footer() {
             {[['/about', t.nav.about], ['/work', t.nav.work], ['/impact', t.nav.impact], ['/media', t.nav.media]].map(([to, l]) => (
               <Link key={to} to={to} className="w-fit text-paper/90 transition-colors hover:text-clay-soft">{l}</Link>
             ))}
-            <a href="/rojgarmelava" className="w-fit text-paper/90 transition-colors hover:text-clay-soft">{ui.nav}</a>
-            <a href="/gamesforgood" className="w-fit text-paper/90 transition-colors hover:text-clay-soft">{ui.gfg}</a>
+            <a href="/activities" className="w-fit text-paper/90 transition-colors hover:text-clay-soft">{ACT_TEXT[lang].nav}</a>
           </div>
         </div>
         <div>

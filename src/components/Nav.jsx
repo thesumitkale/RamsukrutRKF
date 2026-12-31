@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useLang } from '../i18n.jsx'
-import { events } from '../content/events.js'
+import { ACT_TEXT } from '../content/activities.js'
 import SocialLinks from './SocialLinks.jsx'
 import { Phone, Mail, MapPin } from './Icons.jsx'
 
@@ -25,20 +25,18 @@ export default function Nav() {
   const glass = !scrolled && !open && !onLight
 
   const links = [
-    ['/', t.nav.home], ['/about', t.nav.about], ['/work', t.nav.work],
+    ['/', t.nav.home], ['/about', t.nav.about], ['/work', t.nav.work], ['/activities', ACT_TEXT[lang].nav],
     ['/impact', t.nav.impact], ['/media', t.nav.media], ['/involved', t.nav.involved],
-    ['/rojgar-melava', events[lang].ui.nav], ['/games-for-good', 'Games for Good'],
   ]
-  /* The two event pages open their real addresses (ramsukrut.com/gamesforgood), so a link copied
-     from the address bar shows the Games for Good preview card. On short-link pages
+  /* Activities opens its real address (ramsukrut.com/activities), so a copied link shows its own
+     preview card. It stays marked on every event page. On short-link pages
      (/gamesforgood, /gfgteams), the other items do a full load back to the main site. */
   const path = typeof window !== 'undefined' ? window.location.pathname.replace(/\/+$/, '') : ''
   const onShort = path !== ''
-  const EVENT = { '/games-for-good': '/gamesforgood', '/rojgar-melava': '/rojgarmelava' }
-  const realHref = (to) => EVENT[to] || (onShort ? '/#' + to : null)
-  const isOn = (to) => EVENT[to]
-    ? (path === EVENT[to] && pathname === '/') || pathname.startsWith(to)
-    : !onShort && pathname === to
+  const realHref = (to) => (to === '/activities' ? '/activities' : onShort ? '/#' + to : null)
+  const isOn = (to) => (to === '/activities'
+    ? (['/activities', '/gamesforgood', '/rojgarmelava'].includes(path) && pathname === '/') || /^\/(activities|games-for-good|rojgar-melava)/.test(pathname)
+    : !onShort && pathname === to)
   const langLabel = lang === 'en' ? 'मराठी' : 'EN'
 
   return (

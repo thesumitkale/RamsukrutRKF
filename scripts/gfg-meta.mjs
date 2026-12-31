@@ -8,6 +8,15 @@ const alt = 'Games for Good by Ramsukrut Kalyan Foundation: Rally for Health on 
 
 const pages = [
   {
+    file: 'dist/activities/index.html',
+    url: 'https://ramsukrut.com/activities',
+    title: 'Activities | Ramsukrut Kalyan Foundation',
+    ogTitle: 'Ramsukrut activities: Rojgar Melava, Games for Good and more',
+    desc: 'Every big Ramsukrut event in one place, with its story, photos and results.',
+    img: 'https://ramsukrut.com/og-gfg-2026.jpg',
+    alt: 'Players lift the Games for Good 2026 trophy',
+  },
+  {
     file: 'dist/rojgarmelava/index.html',
     url: 'https://ramsukrut.com/rojgarmelava',
     title: 'Rojgar Melava 2026 | Ramsukrut Kalyan Foundation',

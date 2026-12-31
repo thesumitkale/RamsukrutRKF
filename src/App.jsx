@@ -33,6 +33,7 @@ const Desk = lazy(() => import('./pages/Desk.jsx'))
 const Feedback = lazy(() => import('./pages/Feedback.jsx'))
 const GamesForGood = lazy(() => import('./pages/GamesForGood.jsx'))
 const RojgarMelava = lazy(() => import('./pages/RojgarMelava.jsx'))
+const Activities = lazy(() => import('./pages/Activities.jsx'))
 const GfgDesk = lazy(() => import('./pages/GfgDesk.jsx'))
 const TeamSheet = lazy(() => import('./pages/TeamSheet.jsx'))
 const GfgPhotos = lazy(() => import('./pages/GfgPhotos.jsx'))
@@ -63,6 +64,8 @@ function AnimatedRoutes() {
           typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === '/gamesforgood' && location.pathname === '/' ? <GamesForGood /> :
           /* ramsukrut.com/rojgarmelava tells the story of the 2026 job fair. */
           typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === '/rojgarmelava' && location.pathname === '/' ? <RojgarMelava /> :
+          /* ramsukrut.com/activities lists every big event. */
+          typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === '/activities' && location.pathname === '/' ? <Activities /> :
           /* ramsukrut.com/gfgteams is the short link for the team sheet. */
           typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === '/gfgteams' && location.pathname === '/' ? <TeamSheet /> :
           /* ramsukrut.com/gfgphotos is the short link for the photo finder. */
@@ -87,6 +90,8 @@ function AnimatedRoutes() {
             {/* Ramsukrut Games for Good, 5 and 12 December 2026. */}
             <Route path="/games-for-good" element={<GamesForGood />} />
             <Route path="/rojgar-melava" element={<RojgarMelava />} />
+            {/* All events in one place. New ones: src/content/activities.js */}
+            <Route path="/activities" element={<Activities />} />
             {/* Team sheet: players and cricket captains. */}
             <Route path="/games-for-good/team-sheet" element={<TeamSheet />} />
             {/* Private desk for Games for Good registrations. Passcode checked on the server. */}
