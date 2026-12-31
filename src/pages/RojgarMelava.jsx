@@ -11,6 +11,7 @@ import WorkBlock from '../components/WorkBlock.jsx'
 import IconCards from '../components/IconCards.jsx'
 import EventMedia from '../components/EventMedia.jsx'
 import EventCta from '../components/EventCta.jsx'
+import { MoreActivities } from '../components/ActivityCard.jsx'
 
 export default function RojgarMelava() {
   const { lang } = useLang()
@@ -73,7 +74,8 @@ export default function RojgarMelava() {
         </div>
       </section>
 
-      <div className="section-tint"><EventMedia eyebrow={e.mediaEyebrow} title={e.mediaTitle} posts={e.posts} videos={e.videos} news={e.news} /></div>
+      <EventMedia eyebrow={e.mediaEyebrow} title={e.mediaTitle} posts={e.posts} videos={e.videos} news={e.news} />
+      <MoreActivities except="rojgar-2026" />
       <EventCta e={e} />
     </div>
   )

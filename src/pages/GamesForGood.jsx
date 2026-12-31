@@ -13,6 +13,7 @@ import GfgMark from '../components/GfgMark.jsx'
 import { LOOKS } from '../components/cardLooks.js'
 import EventMedia from '../components/EventMedia.jsx'
 import EventCta from '../components/EventCta.jsx'
+import { MoreActivities } from '../components/ActivityCard.jsx'
 import { Arrow } from '../components/Icons.jsx'
 
 const EASE = [0.22, 1, 0.36, 1]
@@ -255,6 +256,7 @@ export default function GamesForGood() {
       </section>
 
       <EventMedia eyebrow={e.mediaEyebrow} title={e.mediaTitle} posts={e.posts} videos={e.videos} />
+      <MoreActivities except="gfg-2026" />
       <EventCta e={e} />
     </div>
   )
